@@ -507,7 +507,7 @@
     <div class="auth-panel">
       <div class="auth-box">
         <h2 id="authTitle">Welcome back</h2>
-        <p class="subtitle" id="authSubtitle">Sign in to your demo workspace.</p>
+        <p class="subtitle" id="authSubtitle">Sign in to your secure workspace.</p>
 
         <div id="loginFields">
           <label class="field"><span>Email address</span><input id="loginEmail" type="email" value="" placeholder="you@company.com"></label>
@@ -519,7 +519,7 @@
           <label class="field"><span>Full name</span><input id="registerName" placeholder="Alex Morgan"></label>
           <label class="field"><span>Email address</span><input id="registerEmail" type="email" placeholder="you@company.com"></label>
           <label class="field"><span>Password</span><input id="registerPassword" type="password" placeholder="At least 6 characters"></label>
-          <button class="primary auth-submit" onclick="register()">Create demo account</button>
+          <button class="primary auth-submit" onclick="register()">Create account</button>
         </div>
 
         <p class="auth-switch">
@@ -527,7 +527,7 @@
           <button id="authSwitch" onclick="toggleAuth()">Create account</button>
         </p>
         <p id="authMessage" class="auth-message"></p>
-        <div class="demo-note">Demo workspace only. Use fictional information and do not enter real financial details.</div>
+        <div class="demo-note" id="backendNotice">Configure Supabase in <code>supabase-config.js</code> to enable secure sign-in and shared data. Never use a service-role key here.</div>
       </div>
     </div>
   </section>
@@ -556,7 +556,7 @@
         </button>
         <div class="sidebar-user">
           <div class="avatar" id="avatar">AM</div>
-          <div><strong id="sidebarName">Alex Morgan</strong><small>Demo account</small></div>
+          <div><strong id="sidebarName">Workspace</strong><small>Secure account</small></div>
         </div>
       </div>
     </aside>
@@ -572,7 +572,7 @@
 
       <div class="content">
         <div class="content-heading">
-          <div><h1 id="pageHeading">Good morning, Alex</h1><p id="pageSubtitle">Your demo data is saved in this browser only; it is not shared across devices.</p></div>
+          <div><h1 id="pageHeading">Dashboard</h1><p id="pageSubtitle">Sign in to manage your workspace.</p></div>
           <button class="primary add-button" id="addTransactionButton" onclick="openModal()">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New transaction</span>
           </button>
@@ -581,18 +581,18 @@
         <div class="stats" id="overviewStats">
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Total receivable</span><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
-            <div class="stat-value" id="receivable">€0.00</div>
-            <div class="stat-meta"><span class="trend">↑ 8.4%</span><span>from last month</span></div>
+            <div class="stat-value" id="receivable">₹0.00</div>
+            <div class="stat-meta"><span>Outstanding customer balances</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Total received</span><span class="stat-icon green"><svg class="icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span></div>
-            <div class="stat-value" id="received">€0.00</div>
-            <div class="stat-meta"><span class="trend">↑ 12.1%</span><span>from last month</span></div>
+            <div class="stat-value" id="received">₹0.00</div>
+            <div class="stat-meta"><span>Recorded payment entries</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Overdue</span><span class="stat-icon amber"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
-            <div class="stat-value" id="overdue">€0.00</div>
-            <div class="stat-meta"><span>Across pending accounts</span></div>
+            <div class="stat-value" id="overdue">₹0.00</div>
+            <div class="stat-meta"><span>Overdue credit entries</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Credit score</span><span class="stat-icon red"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg></span></div>
@@ -603,46 +603,34 @@
 
         <div class="dashboard-grid" id="overviewPanels">
           <section class="panel chart-panel overview-only">
-            <div class="panel-head"><h2>Cash flow</h2><div class="legend"><span><i></i>Received</span><span><i class="light"></i>Receivable</span></div></div>
+            <div class="panel-head"><h2>Weekly ledger activity</h2><div class="legend"><span><i></i>Payments received</span><span><i class="light"></i>Credit given</span></div></div>
             <div class="chart-wrap">
               <div class="chart">
-                <div class="chart-bars" id="chartBars">
-                  <div class="bar-group"><div class="bar light" style="height:35%"></div><div class="bar receive" style="height:52%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:48%"></div><div class="bar receive" style="height:68%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:58%"></div><div class="bar receive" style="height:82%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:42%"></div><div class="bar receive" style="height:62%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:66%"></div><div class="bar receive" style="height:74%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:72%"></div><div class="bar receive" style="height:88%"></div></div>
-                  <div class="bar-group"><div class="bar light" style="height:54%"></div><div class="bar receive" style="height:76%"></div></div>
-                </div>
-                <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                <div class="chart-bars" id="chartBars"></div>
+                <div class="chart-labels" id="chartLabels"></div>
               </div>
             </div>
           </section>
 
           <section class="panel overview-only">
             <div class="panel-head"><h2>Recent activity</h2><button class="panel-action" onclick="navigateTo('transactions')">View all</button></div>
-            <div class="activity-list" id="activityList">
-              <div class="activity-item"><div class="activity-avatar">KS</div><div class="activity-info"><strong>Kim Stone</strong><small>Invoice #1042</small></div><div class="activity-amount">€1,250<small>Paid</small></div></div>
-              <div class="activity-item"><div class="activity-avatar">NP</div><div class="activity-info"><strong>Noah Patel</strong><small>Invoice #1041</small></div><div class="activity-amount">€860<small>Paid</small></div></div>
-              <div class="activity-item"><div class="activity-avatar">RM</div><div class="activity-info"><strong>Riley Miles</strong><small>Invoice #1040</small></div><div class="activity-amount">€480<small>Pending</small></div></div>
-            </div>
+            <div class="activity-list" id="activityList"></div>
           </section>
 
           <section class="panel table-panel" id="transactionPanel">
             <div class="panel-head"><h2>Transactions</h2><button class="panel-action" onclick="openModal()">Add transaction</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Customer</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Customer</th><th>Description</th><th>Amount</th><th>Date</th><th>Entry / status</th><th>Actions</th></tr></thead>
                 <tbody id="transactions"></tbody>
               </table>
             </div>
           </section>
           <section class="panel table-panel hidden" id="customerPanel">
-            <div class="panel-head"><h2>Customers</h2></div>
+            <div class="panel-head"><h2>Customers</h2><button class="panel-action" onclick="openCustomerModal()">Add customer</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Customer</th><th>Transactions</th><th>Total</th><th>Outstanding</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Customer</th><th>Entries</th><th>Credit given</th><th>Balance due</th><th>Actions</th></tr></thead>
                 <tbody id="customers"></tbody>
               </table>
             </div>
@@ -681,7 +669,7 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+                <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th>Entry</th><th>Amount</th><th>Status</th></tr></thead>
                 <tbody id="reportTransactions"></tbody>
               </table>
             </div>
@@ -691,7 +679,7 @@
             <form class="settings-form" onsubmit="saveSettings(event)">
               <label class="settings-field"><span>Display name</span><input id="settingsName" required maxlength="80"></label>
               <label class="settings-field"><span>Currency</span><select id="settingsCurrency"><option value="EUR">Euro (EUR)</option><option value="USD">US dollar (USD)</option><option value="GBP">British pound (GBP)</option><option value="INR">Indian rupee (INR)</option></select></label>
-              <p class="settings-note">These preferences are saved in this browser for this demo workspace.</p>
+              <p class="settings-note">These preferences are saved to your authenticated workspace.</p>
               <p class="settings-message" id="settingsMessage" role="status"></p>
               <button class="primary" type="submit">Save settings</button>
             </form>
@@ -707,36 +695,100 @@
       <div class="modal-body">
         <label class="modal-field full"><span>Customer name</span><input id="customerName" placeholder="Enter customer name"></label>
         <label class="modal-field full"><span>Description</span><input id="description" placeholder="What is this transaction for?"></label>
-        <label class="modal-field"><span>Amount (<span id="amountCurrency">EUR</span>)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+        <label class="modal-field"><span>Amount (<span id="amountCurrency">INR</span>)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+        <label class="modal-field"><span>Entry type</span><select id="entryType" onchange="updateTransactionStatus()"><option value="credit">Credit given</option><option value="payment">Payment received</option></select></label>
         <label class="modal-field"><span>Status</span><select id="transactionStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></label>
+        <label class="modal-field"><span>Due date (optional)</span><input id="dueDate" type="date"></label>
       </div>
       <p class="auth-message" id="transactionMessage" role="alert" style="padding:0 22px"></p>
       <div class="modal-foot"><button class="primary secondary" onclick="closeModal()">Cancel</button><button class="primary" id="saveTransactionButton" onclick="addTransaction()">Add transaction</button></div>
     </div>
   </div>
 
+  <div id="customerModal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+      <div class="modal-head"><h2 id="customerModalTitle">Add customer</h2><button class="modal-close" onclick="closeCustomerModal()">✕</button></div>
+      <div class="modal-body">
+        <label class="modal-field full"><span>Customer name</span><input id="newCustomerName" maxlength="120" placeholder="Enter customer name"></label>
+        <label class="modal-field full"><span>Phone number (optional)</span><input id="newCustomerPhone" maxlength="40" type="tel" placeholder="Enter phone number"></label>
+      </div>
+      <p class="auth-message" id="customerMessage" role="alert" style="padding:0 22px"></p>
+      <div class="modal-foot"><button class="primary secondary" onclick="closeCustomerModal()">Cancel</button><button class="primary" onclick="addCustomer()">Save customer</button></div>
+    </div>
+  </div>
+
+  <script src="supabase-config.js"></script>
   <script>
-    const KEY = "okCreditProDemoV1";
+    const config = window.OK_CREDIT_CONFIG || {};
+    const backendUrl = String(config.url || "").replace(/\/+$/, "");
+    const anonKey = String(config.anonKey || "");
+    const backendReady = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(backendUrl) && anonKey.length > 10;
     let currentEmail = null;
+    let authSession = null;
+    let currentAccount = null;
     let editingIndex = -1;
     let selectedCustomer = "";
 
-    function getAccounts() {
-      try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
-      catch { return {}; }
+    async function request(path, { method = "GET", body, auth = true, prefer } = {}) {
+      if (!backendReady) throw new Error("Supabase is not configured. Update supabase-config.js and reload.");
+      const headers = { apikey: anonKey };
+      if (auth && authSession?.access_token) headers.Authorization = "Bearer " + authSession.access_token;
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (prefer) headers.Prefer = prefer;
+      const send = () => fetch(backendUrl + path, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      let response = await send();
+      if (response.status === 401 && auth && authSession?.refresh_token) {
+        const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: authSession.refresh_token });
+        persistSession({ ...authSession, ...refreshed, user: refreshed.user || authSession.user });
+        headers.Authorization = "Bearer " + authSession.access_token;
+        response = await send();
+      }
+      const text = await response.text();
+      let data = null;
+      if (text) {
+        try { data = JSON.parse(text); }
+        catch { data = text; }
+      }
+      if (!response.ok) {
+        const message = data?.msg || data?.message || data?.error_description || data?.error || "Request failed (" + response.status + ").";
+        throw new Error(message);
+      }
+      return data;
     }
-    function saveAccounts(data) { localStorage.setItem(KEY, JSON.stringify(data)); }
-    async function hashPassword(password) {
-      const bytes = new TextEncoder().encode(password);
-      const hash = await crypto.subtle.digest("SHA-256", bytes);
-      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    async function authRequest(path, body) {
+      return request("/auth/v1/" + path, { method: "POST", body, auth: false });
+    }
+    function showAuthMessage(text, isError = true) {
+      const message = document.getElementById("authMessage");
+      message.textContent = text;
+      message.style.color = isError ? "var(--red)" : "var(--green)";
+    }
+    function persistSession(session) {
+      authSession = session;
+      if (session) sessionStorage.setItem("okCreditSupabaseSession", JSON.stringify(session));
+      else sessionStorage.removeItem("okCreditSupabaseSession");
+    }
+    async function setAuthenticatedSession(session, fallbackName = "") {
+      if (!session?.access_token || !session.user?.id) throw new Error("Sign-in did not return a valid session.");
+      if (!session.expires_at && session.expires_in) session.expires_at = Math.floor(Date.now() / 1000) + session.expires_in;
+      persistSession(session);
+      currentEmail = session.user.id;
+      try {
+        await showDashboard(fallbackName);
+      } catch (error) {
+        persistSession(null);
+        currentEmail = null;
+        throw error;
+      }
     }
     function toggleAuth() {
       const register = !document.getElementById("registerFields").classList.contains("hidden");
       document.getElementById("registerFields").classList.toggle("hidden", register);
       document.getElementById("loginFields").classList.toggle("hidden", !register);
       document.getElementById("authTitle").textContent = register ? "Welcome back" : "Create an account";
-      document.getElementById("authSubtitle").textContent = register ? "Sign in to your demo workspace." : "Set up a local demo workspace.";
+      document.getElementById("authSubtitle").textContent = register ? "Sign in to your secure workspace." : "Create a secure account for your workspace.";
       document.getElementById("authSwitchText").textContent = register ? "New to OK Credit Pro?" : "Already have an account?";
       document.getElementById("authSwitch").textContent = register ? "Create account" : "Sign in";
       document.getElementById("authMessage").textContent = "";
@@ -746,44 +798,83 @@
       const email = document.getElementById("registerEmail").value.trim().toLowerCase();
       const password = document.getElementById("registerPassword").value;
       const message = document.getElementById("authMessage");
-      if (!name || !email || password.length < 6) {
-        message.textContent = "Enter a name, valid email and password of at least 6 characters.";
+      if (!backendReady) {
+        showAuthMessage("Set the Supabase project URL and publishable anon key in supabase-config.js first.");
         return;
       }
-      const accounts = getAccounts();
-      if (accounts[email]) { message.textContent = "An account with that email already exists."; return; }
-      accounts[email] = { name, passwordHash: await hashPassword(password), currency: "EUR", transactions: [] };
-      saveAccounts(accounts);
-      message.textContent = "Account created. You can now sign in.";
-      setTimeout(toggleAuth, 500);
+      if (!name || !email || password.length < 8) {
+        showAuthMessage("Enter your name, a valid email, and a password of at least 8 characters.");
+        return;
+      }
+      try {
+        const result = await authRequest("signup", { email, password, data: { display_name: name } });
+        if (result?.access_token) {
+          await setAuthenticatedSession(result, name);
+        } else {
+          showAuthMessage("Account created. Check your email to confirm the address, then sign in.", false);
+          toggleAuth();
+          showAuthMessage("Account created. Check your email to confirm the address, then sign in.", false);
+        }
+      } catch (error) {
+        showAuthMessage(error.message);
+      }
     }
     async function login() {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
-      const accounts = getAccounts();
-      const account = accounts[email];
-      if (!account || account.passwordHash !== await hashPassword(password)) {
-        document.getElementById("authMessage").textContent = "Email or password not recognized.";
+      if (!backendReady) {
+        showAuthMessage("Set the Supabase project URL and publishable anon key in supabase-config.js first.");
         return;
       }
-      currentEmail = email;
-      showDashboard();
+      try {
+        const result = await authRequest("token?grant_type=password", { email, password });
+        await setAuthenticatedSession(result);
+      } catch (error) {
+        showAuthMessage(error.message);
+      }
     }
-    function logout() {
+    async function logout() {
+      if (authSession?.access_token) {
+        try { await request("/auth/v1/logout", { method: "POST", body: {} }); }
+        catch (error) { console.error("Could not revoke the Supabase session:", error.message); }
+      }
+      persistSession(null);
+      currentAccount = null;
       currentEmail = null;
       document.getElementById("auth").classList.remove("hidden");
       document.getElementById("dashboard").classList.add("hidden");
       document.getElementById("loginPassword").value = "";
-      document.getElementById("authMessage").textContent = "";
+      showAuthMessage("");
     }
-    function showDashboard() {
-      const account = getAccounts()[currentEmail];
+    async function showDashboard(fallbackName = "") {
+      const user = authSession.user;
+      const profiles = await request("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=*");
+      let profile = profiles[0];
+      if (!profile) {
+        const inserted = await request("/rest/v1/profiles", {
+          method: "POST", body: { id: user.id, display_name: fallbackName || user.user_metadata?.display_name || user.email || "My workspace", currency: "INR" }, prefer: "return=representation"
+        });
+        profile = inserted[0];
+      }
+      const [customers, transactions] = await Promise.all([
+        request("/rest/v1/customers?select=id,name,phone,created_at&order=name.asc"),
+        request("/rest/v1/transactions?select=id,customer_id,description,amount,entry_type,status,due_date,created_at,customer:customers(name)&order=created_at.desc")
+      ]);
+      currentAccount = {
+        name: profile.display_name, currency: profile.currency || "INR", creditScore: 720,
+        customers, transactions: transactions.map(item => ({
+          ...item,
+          customer: item.customer?.name || "Customer",
+          amount: Number(item.amount),
+          date: new Date(item.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        }))
+      };
       document.getElementById("auth").classList.add("hidden");
       document.getElementById("dashboard").classList.remove("hidden");
-      const firstName = account.name.split(" ")[0];
+      const firstName = currentAccount.name.split(" ")[0];
       document.getElementById("pageHeading").textContent = "Good morning, " + firstName;
-      document.getElementById("sidebarName").textContent = account.name;
-      document.getElementById("avatar").textContent = account.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("sidebarName").textContent = currentAccount.name;
+      document.getElementById("avatar").textContent = currentAccount.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
       navigateTo("overview");
       renderTransactions();
     }
@@ -804,15 +895,14 @@
       document.getElementById("settingsPanel").classList.toggle("hidden", view !== "settings");
       document.getElementById("addTransactionButton").classList.toggle("hidden", view === "credit-score" || view === "reports" || view === "settings");
       document.getElementById("searchControl").classList.toggle("hidden", view === "credit-score" || view === "reports" || view === "settings");
-      const account = getAccounts()[currentEmail];
-      const firstName = account?.name.split(" ")[0] || "there";
+      const firstName = currentAccount?.name.split(" ")[0] || "there";
       const pageContent = {
-        overview: ["Good morning, " + firstName, "Your demo data is saved in this browser only; it is not shared across devices."],
+        overview: ["Good morning, " + firstName, "Your workspace data is securely stored in your connected Supabase project."],
         customers: ["Customers", "Review customer activity and open their transaction history."],
-        transactions: ["Transactions", "Search, update, and remove your demo transactions."],
+        transactions: ["Transactions", "Search, update, and manage your customer transactions."],
         "credit-score": ["Credit score", "View fictional sample information only; this is not a real credit assessment."],
-        reports: ["Reports", "Review and export transaction activity from this demo workspace."],
-        settings: ["Settings", "Manage the name and currency used in this browser."]
+        reports: ["Reports", "Review and export your transaction activity."],
+        settings: ["Settings", "Manage your workspace name and preferred currency."]
       }[view] || ["Dashboard", ""];
       document.getElementById("pageHeading").textContent = pageContent[0];
       document.getElementById("pageSubtitle").textContent = pageContent[1];
@@ -827,70 +917,143 @@
       document.getElementById("saveTransactionButton").textContent = index < 0 ? "Add transaction" : "Save changes";
       document.getElementById("transactionMessage").textContent = "";
       if (index >= 0) {
-        const item = getAccounts()[currentEmail].transactions[index];
+        const item = currentAccount.transactions[index];
         document.getElementById("customerName").value = item.customer || "";
         document.getElementById("description").value = item.description || "";
         document.getElementById("amount").value = item.amount;
+        document.getElementById("entryType").value = item.entry_type || "credit";
         document.getElementById("transactionStatus").value = item.status || "Paid";
+        document.getElementById("dueDate").value = item.due_date || "";
       } else {
-        ["customerName", "description", "amount"].forEach(id => document.getElementById(id).value = "");
-        document.getElementById("transactionStatus").value = "Paid";
+        ["customerName", "description", "amount", "dueDate"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("entryType").value = "credit";
+        document.getElementById("transactionStatus").value = "Pending";
       }
+      updateTransactionStatus();
       document.getElementById("transactionModal").classList.remove("hidden");
     }
     function closeModal() { document.getElementById("transactionModal").classList.add("hidden"); }
-    function addTransaction() {
+    function updateTransactionStatus() {
+      const isPayment = document.getElementById("entryType").value === "payment";
+      const status = document.getElementById("transactionStatus");
+      const previousStatus = status.value;
+      status.innerHTML = isPayment
+        ? '<option value="Paid">Paid</option>'
+        : '<option value="Pending">Pending</option><option value="Overdue">Overdue</option>';
+      status.value = isPayment ? "Paid" : previousStatus === "Overdue" ? "Overdue" : "Pending";
+      status.disabled = isPayment;
+      document.getElementById("dueDate").disabled = isPayment;
+    }
+    async function addTransaction() {
       if (!currentEmail) return;
       const customer = document.getElementById("customerName").value.trim();
       const description = document.getElementById("description").value.trim();
       const amount = Number(document.getElementById("amount").value);
-      const status = document.getElementById("transactionStatus").value;
+      const entryType = document.getElementById("entryType").value;
+      const status = entryType === "payment" ? "Paid" : document.getElementById("transactionStatus").value;
+      const dueDate = entryType === "payment" ? null : document.getElementById("dueDate").value || null;
       if (!customer || !description || !Number.isFinite(amount) || amount <= 0) {
         document.getElementById("transactionMessage").textContent = "Enter a customer, description, and amount greater than zero.";
         return;
       }
-      const accounts = getAccounts();
-      const transactions = accounts[currentEmail].transactions || [];
-      const item = { customer, description, amount, status, date: editingIndex < 0
-        ? new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-        : transactions[editingIndex].date };
-      if (editingIndex < 0) transactions.unshift(item);
-      else transactions[editingIndex] = item;
-      accounts[currentEmail].transactions = transactions;
-      saveAccounts(accounts);
-      editingIndex = -1;
-      closeModal();
-      renderTransactions();
+      const message = document.getElementById("transactionMessage");
+      try {
+        let customerRecord = currentAccount.customers.find(item => item.name.toLowerCase() === customer.toLowerCase());
+        if (!customerRecord) {
+          const createdCustomers = await request("/rest/v1/customers", {
+            method: "POST", body: { owner_id: currentEmail, name: customer, phone: "" }, prefer: "return=representation"
+          });
+          customerRecord = createdCustomers[0];
+          currentAccount.customers.push(customerRecord);
+        }
+        const transactions = currentAccount.transactions;
+        const transaction = {
+          owner_id: currentEmail, customer_id: customerRecord.id, description, amount, entry_type: entryType, status, due_date: dueDate
+        };
+        if (editingIndex < 0) {
+          await request("/rest/v1/transactions", { method: "POST", body: transaction, prefer: "return=representation" });
+        } else {
+          const item = transactions[editingIndex];
+          await request("/rest/v1/transactions?id=eq." + encodeURIComponent(item.id), { method: "PATCH", body: transaction, prefer: "return=representation" });
+        }
+        editingIndex = -1;
+        closeModal();
+        await showDashboard();
+      } catch (error) {
+        message.textContent = error.message;
+      }
     }
-    function deleteTransaction(index) {
+    async function deleteTransaction(index) {
       if (!currentEmail || !confirm("Delete this transaction? This cannot be undone.")) return;
-      const accounts = getAccounts();
-      accounts[currentEmail].transactions.splice(index, 1);
-      saveAccounts(accounts);
-      renderTransactions();
+      try {
+        const item = currentAccount.transactions[index];
+        await request("/rest/v1/transactions?id=eq." + encodeURIComponent(item.id), { method: "DELETE" });
+        currentAccount.transactions.splice(index, 1);
+        renderTransactions();
+      } catch (error) {
+        alert("Could not delete the transaction: " + error.message);
+      }
+    }
+    let editingCustomerId = null;
+    function openCustomerModal(customerId = null) {
+      editingCustomerId = customerId;
+      const customer = customerId && currentAccount.customers.find(item => item.id === customerId);
+      document.getElementById("customerModalTitle").textContent = customer ? "Edit customer" : "Add customer";
+      document.getElementById("newCustomerName").value = customer?.name || "";
+      document.getElementById("newCustomerPhone").value = customer?.phone || "";
+      document.getElementById("customerMessage").textContent = "";
+      document.getElementById("customerModal").classList.remove("hidden");
+    }
+    function closeCustomerModal() {
+      document.getElementById("customerModal").classList.add("hidden");
+      editingCustomerId = null;
+    }
+    async function addCustomer() {
+      const name = document.getElementById("newCustomerName").value.trim();
+      const phone = document.getElementById("newCustomerPhone").value.trim();
+      const message = document.getElementById("customerMessage");
+      if (!name) {
+        message.textContent = "Enter a customer name.";
+        return;
+      }
+      try {
+        if (editingCustomerId) {
+          await request("/rest/v1/customers?id=eq." + encodeURIComponent(editingCustomerId), {
+            method: "PATCH", body: { name, phone }, prefer: "return=representation"
+          });
+        } else {
+          const created = await request("/rest/v1/customers", {
+            method: "POST", body: { owner_id: currentEmail, name, phone }, prefer: "return=representation"
+          });
+          currentAccount.customers.push(created[0]);
+        }
+        closeCustomerModal();
+        await showDashboard();
+        navigateTo("customers");
+      } catch (error) {
+        message.textContent = error.message;
+      }
     }
     function renderTransactions() {
       if (!currentEmail) return;
-      const account = getAccounts()[currentEmail];
-      const rows = account.transactions || [];
-      document.getElementById("amountCurrency").textContent = account.currency || "EUR";
+      const rows = currentAccount.transactions || [];
+      document.getElementById("amountCurrency").textContent = currentAccount.currency || "INR";
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const filtered = rows.filter(row => {
         const matchesQuery = (row.customer || "").toLowerCase().includes(query) ||
           (row.description || "").toLowerCase().includes(query) ||
           (row.status || "").toLowerCase().includes(query);
-        return matchesQuery && (!selectedCustomer || (row.customer || "").toLowerCase() === selectedCustomer);
+        return matchesQuery && (!selectedCustomer || row.customer_id === selectedCustomer);
       });
       const tbody = document.getElementById("transactions");
       tbody.innerHTML = "";
-      let paid = 0, overdue = 0;
+      let received = 0, overdue = 0;
       rows.forEach(item => {
-        const status = item.status || "Paid";
-        if (status === "Paid") paid += item.amount;
-        if (status === "Overdue") overdue += item.amount;
+        if (item.entry_type === "payment") received += item.amount;
+        if (item.entry_type !== "payment" && item.status === "Overdue") overdue += item.amount;
       });
-      document.getElementById("received").textContent = formatCurrency(paid);
-      document.getElementById("receivable").textContent = formatCurrency(rows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : item.amount), 0));
+      document.getElementById("received").textContent = formatCurrency(received);
+      document.getElementById("receivable").textContent = formatCurrency(getOutstandingTotal(rows));
       document.getElementById("overdue").textContent = formatCurrency(overdue);
 
       if (!filtered.length) {
@@ -902,13 +1065,15 @@
           const index = rows.indexOf(item);
           const tr = document.createElement("tr");
           const status = item.status || "Paid";
-          const initials = (item.customer || "Demo User").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+          const entryLabel = item.entry_type === "payment" ? "Payment received" : "Credit given";
+          const signedAmount = (item.entry_type === "payment" ? "−" : "+") + formatCurrency(item.amount);
+          const initials = (item.customer || "Customer").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
           tr.innerHTML =
-            '<td><div class="customer"><span class="avatar">' + initials + '</span><strong>' + escapeHtml(item.customer || "Demo User") + '</strong></div></td>' +
+            '<td><div class="customer"><span class="avatar">' + escapeHtml(initials) + '</span><strong>' + escapeHtml(item.customer || "Customer") + '</strong></div></td>' +
             '<td>' + escapeHtml(item.description) + '</td>' +
-            '<td><strong>' + formatCurrency(item.amount) + '</strong></td>' +
+            '<td><strong>' + signedAmount + '</strong></td>' +
             '<td>' + escapeHtml(item.date) + '</td>' +
-            '<td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>' +
+            '<td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(entryLabel) + ' · ' + escapeHtml(status) + '</span></td>' +
             '<td><div class="row-actions"><button onclick="openModal(' + index + ')">Edit</button><button class="delete-action" onclick="deleteTransaction(' + index + ')">Delete</button></div></td>';
           tbody.appendChild(tr);
         });
@@ -920,32 +1085,73 @@
         const activity = document.createElement("div");
         activity.className = "activity-item";
         const initials = (item.customer || "?").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
-        activity.innerHTML = '<div class="activity-avatar">' + escapeHtml(initials) + '</div><div class="activity-info"><strong>' + escapeHtml(item.customer) + '</strong><small>' + escapeHtml(item.description) + '</small></div><div class="activity-amount">' + formatCurrency(item.amount) + '<small>' + escapeHtml(item.status || "Paid") + '</small></div>';
+        const signedAmount = (item.entry_type === "payment" ? "−" : "+") + formatCurrency(item.amount);
+        activity.innerHTML = '<div class="activity-avatar">' + escapeHtml(initials) + '</div><div class="activity-info"><strong>' + escapeHtml(item.customer) + '</strong><small>' + escapeHtml(item.description) + '</small></div><div class="activity-amount">' + signedAmount + '<small>' + (item.entry_type === "payment" ? "Payment received" : escapeHtml(item.status || "Pending")) + '</small></div>';
         activityList.appendChild(activity);
       });
+      renderCashFlow(rows);
 
-      const customers = new Map();
+      const customerBalances = new Map();
       rows.forEach(item => {
-        const name = (item.customer || "Demo User").trim();
-        const key = name.toLowerCase();
-        const customer = customers.get(key) || { name, count: 0, total: 0, outstanding: 0 };
+        const key = item.customer_id;
+        const customer = customerBalances.get(key) || { count: 0, credit: 0, payments: 0, overdue: 0 };
         customer.count++;
-        customer.total += Number(item.amount) || 0;
-        if (item.status === "Pending" || item.status === "Overdue") customer.outstanding += Number(item.amount) || 0;
-        customers.set(key, customer);
+        if (item.entry_type === "payment") customer.payments += Number(item.amount) || 0;
+        else {
+          customer.credit += Number(item.amount) || 0;
+          if (item.status === "Overdue") customer.overdue += Number(item.amount) || 0;
+        }
+        customerBalances.set(key, customer);
       });
       const customerBody = document.getElementById("customers");
       customerBody.innerHTML = "";
-      const visibleCustomers = Array.from(customers.entries()).filter(([, customer]) => customer.name.toLowerCase().includes(query));
-      if (!visibleCustomers.length) customerBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + (customers.size ? "No customers found." : "No customers yet. Add a transaction to get started.") + '</td></tr>';
-      visibleCustomers.forEach(([key, customer]) => {
+      const visibleCustomers = currentAccount.customers.filter(customer => customer.name.toLowerCase().includes(query));
+      if (!visibleCustomers.length) customerBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + (currentAccount.customers.length ? "No customers found." : "No customers yet. Add a customer to get started.") + '</td></tr>';
+      visibleCustomers.forEach(customer => {
+        const balance = customerBalances.get(customer.id) || { count: 0, credit: 0, payments: 0 };
         const tr = document.createElement("tr");
-        tr.innerHTML = '<td><strong>' + escapeHtml(customer.name) + '</strong></td><td>' + customer.count + '</td><td>' + formatCurrency(customer.total) + '</td><td>' + formatCurrency(customer.outstanding) + '</td><td><button class="customer-link" data-customer="' + escapeHtml(key) + '" onclick="viewCustomerTransactions(this.dataset.customer)">View transactions</button></td>';
+        tr.innerHTML = '<td><strong>' + escapeHtml(customer.name) + '</strong><br><small>' + escapeHtml(customer.phone || "No phone added") + '</small></td><td>' + balance.count + '</td><td>' + formatCurrency(balance.credit) + '</td><td>' + formatCurrency(Math.max(0, balance.credit - balance.payments)) + '</td><td><div class="row-actions"><button onclick="openCustomerModal(\'' + escapeHtml(customer.id) + '\')">Edit</button><button class="customer-link" data-customer="' + escapeHtml(customer.id) + '" onclick="viewCustomerTransactions(this.dataset.customer)">Ledger</button></div></td>';
         customerBody.appendChild(tr);
       });
     }
+    function renderCashFlow(rows) {
+      const days = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - (6 - index));
+        return { date, credit: 0, payments: 0 };
+      });
+      rows.forEach(item => {
+        const date = new Date(item.created_at);
+        const day = days.find(value => value.date.toDateString() === date.toDateString());
+        if (!day) return;
+        if (item.entry_type === "payment") day.payments += Number(item.amount) || 0;
+        else day.credit += Number(item.amount) || 0;
+      });
+      const max = Math.max(0, ...days.flatMap(day => [day.credit, day.payments]));
+      const bars = document.getElementById("chartBars");
+      const labels = document.getElementById("chartLabels");
+      bars.innerHTML = "";
+      labels.innerHTML = "";
+      days.forEach(day => {
+        const group = document.createElement("div");
+        group.className = "bar-group";
+        [[day.credit, "bar light", "Credit given"], [day.payments, "bar receive", "Payments received"]].forEach(([amount, className, label]) => {
+          const bar = document.createElement("div");
+          bar.className = className;
+          bar.style.height = max ? Math.max(4, Number(amount) / max * 88) + "%" : "0%";
+          bar.style.visibility = Number(amount) ? "visible" : "hidden";
+          bar.title = label + ": " + formatCurrency(amount);
+          group.appendChild(bar);
+        });
+        bars.appendChild(group);
+        const label = document.createElement("span");
+        label.textContent = day.date.toLocaleDateString("en-IE", { weekday: "short" });
+        labels.appendChild(label);
+      });
+    }
     function getReportTransactions() {
-      const rows = getAccounts()[currentEmail].transactions || [];
+      const rows = currentAccount.transactions || [];
       const period = document.getElementById("reportPeriod").value;
       if (period === "all") return rows;
       const now = new Date();
@@ -954,28 +1160,38 @@
       start.setHours(0, 0, 0, 0);
       start.setDate(start.getDate() - Number(period) + 1);
       return rows.filter(item => {
-        const date = new Date(item.date);
+        const date = new Date(item.created_at);
         return !Number.isNaN(date.getTime()) && date >= start && date <= now;
       });
+    }
+    function getOutstandingTotal(rows) {
+      const balances = new Map();
+      rows.forEach(item => {
+        const balance = balances.get(item.customer_id) || 0;
+        balances.set(item.customer_id, balance + (item.entry_type === "payment" ? -Number(item.amount) : Number(item.amount)));
+      });
+      return Array.from(balances.values()).reduce((total, balance) => total + Math.max(0, balance), 0);
     }
     function renderReports() {
       if (!currentEmail) return;
       const reportRows = getReportTransactions();
-      const received = reportRows.reduce((sum, item) => sum + (item.status === "Paid" ? Number(item.amount) || 0 : 0), 0);
-      const outstanding = reportRows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : Number(item.amount) || 0), 0);
+      const received = reportRows.reduce((sum, item) => sum + (item.entry_type === "payment" ? Number(item.amount) || 0 : 0), 0);
+      const outstanding = getOutstandingTotal(reportRows);
       document.getElementById("reportCount").textContent = reportRows.length;
       document.getElementById("reportReceived").textContent = formatCurrency(received);
       document.getElementById("reportOutstanding").textContent = formatCurrency(outstanding);
       const body = document.getElementById("reportTransactions");
       body.innerHTML = "";
       if (!reportRows.length) {
-        body.innerHTML = '<tr><td colspan="5" class="empty-row">No transactions in this period.</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" class="empty-row">No transactions in this period.</td></tr>';
         return;
       }
       reportRows.forEach(item => {
         const row = document.createElement("tr");
         const status = item.status || "Paid";
-        row.innerHTML = '<td>' + escapeHtml(item.date) + '</td><td>' + escapeHtml(item.customer) + '</td><td>' + escapeHtml(item.description) + '</td><td><strong>' + formatCurrency(item.amount) + '</strong></td><td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>';
+        const entryType = item.entry_type === "payment" ? "Payment received" : "Credit given";
+        const signedAmount = (item.entry_type === "payment" ? "−" : "+") + formatCurrency(item.amount);
+        row.innerHTML = '<td>' + escapeHtml(item.date) + '</td><td>' + escapeHtml(item.customer) + '</td><td>' + escapeHtml(item.description) + '</td><td>' + entryType + '</td><td><strong>' + signedAmount + '</strong></td><td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>';
         body.appendChild(row);
       });
     }
@@ -986,8 +1202,8 @@
         const text = String(value ?? "").replace(/^[=+\-@\t\r]/, "'$&");
         return '"' + text.replace(/"/g, '""') + '"';
       };
-      const csv = [["Date", "Customer", "Description", "Amount", "Currency", "Status"], ...reportRows.map(item => [
-        item.date, item.customer, item.description, item.amount, getAccounts()[currentEmail].currency || "EUR", item.status || "Paid"
+      const csv = [["Date", "Customer", "Description", "Entry type", "Amount", "Currency", "Status"], ...reportRows.map(item => [
+        item.date, item.customer, item.description, item.entry_type || "credit", item.amount, currentAccount.currency || "INR", item.status || "Paid"
       ])].map(row => row.map(csvCell).join(",")).join("\r\n");
       const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
       const link = document.createElement("a");
@@ -998,28 +1214,35 @@
     }
     function renderCreditScore() {
       if (!currentEmail) return;
-      const score = getAccounts()[currentEmail].creditScore || 720;
+      const score = currentAccount.creditScore || 720;
       document.getElementById("creditScoreValue").textContent = score;
       document.getElementById("overviewCreditScore").textContent = score;
     }
     function renderSettings() {
-      const account = getAccounts()[currentEmail];
-      document.getElementById("settingsName").value = account.name || "";
-      document.getElementById("settingsCurrency").value = account.currency || "EUR";
+      document.getElementById("settingsName").value = currentAccount.name || "";
+      document.getElementById("settingsCurrency").value = currentAccount.currency || "INR";
       document.getElementById("settingsMessage").textContent = "";
     }
-    function saveSettings(event) {
+    async function saveSettings(event) {
       event.preventDefault();
-      const accounts = getAccounts();
-      const account = accounts[currentEmail];
-      account.name = document.getElementById("settingsName").value.trim();
-      account.currency = document.getElementById("settingsCurrency").value;
-      saveAccounts(accounts);
-      document.getElementById("sidebarName").textContent = account.name;
-      document.getElementById("avatar").textContent = account.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
-      document.getElementById("settingsMessage").textContent = "Settings saved.";
-      renderTransactions();
-      renderReports();
+      const message = document.getElementById("settingsMessage");
+      try {
+        const display_name = document.getElementById("settingsName").value.trim();
+        const currency = document.getElementById("settingsCurrency").value;
+        await request("/rest/v1/profiles?id=eq." + encodeURIComponent(currentEmail), {
+          method: "PATCH", body: { display_name, currency }, prefer: "return=representation"
+        });
+        currentAccount.name = display_name;
+        currentAccount.currency = currency;
+        document.getElementById("sidebarName").textContent = display_name;
+        document.getElementById("avatar").textContent = display_name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+        message.textContent = "Settings saved.";
+        renderTransactions();
+        renderReports();
+      } catch (error) {
+        message.style.color = "var(--red)";
+        message.textContent = error.message;
+      }
     }
     function viewCustomerTransactions(customer) {
       selectedCustomer = customer;
@@ -1031,29 +1254,36 @@
       return div.innerHTML;
     }
     function formatCurrency(amount) {
-      const currency = getAccounts()[currentEmail]?.currency || "EUR";
+      const currency = currentAccount?.currency || "INR";
       const locale = currency === "INR" ? "en-IN" : "en-IE";
       return new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(amount) || 0);
     }
 
-    // Open directly into a safe demo workspace. Account sign-in remains available
-    // after signing out, while first-time visitors immediately see the dashboard.
-    (function openDemoWorkspace() {
-      currentEmail = "__demo__";
-      const accounts = getAccounts();
-      if (!accounts[currentEmail]) {
-        accounts[currentEmail] = {
-          name: "Alex Morgan",
-          transactions: [
-            { customer: "Kim Stone", description: "Invoice #1042", amount: 1250, status: "Paid", date: "15 Dec 2026" },
-            { customer: "Noah Patel", description: "Invoice #1041", amount: 860, status: "Paid", date: "14 Dec 2026" },
-            { customer: "Riley Miles", description: "Invoice #1040", amount: 480, status: "Pending", date: "12 Dec 2026" }
-          ]
-        };
-        saveAccounts(accounts);
+    async function initializeApp() {
+      if (!backendReady) {
+        showAuthMessage("Configure Supabase in supabase-config.js to enable sign-in.");
+        return;
       }
-      showDashboard();
-    })();
+      let session;
+      try {
+        session = JSON.parse(sessionStorage.getItem("okCreditSupabaseSession") || "null");
+        if (!session?.refresh_token) return;
+        if (session.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 30) {
+          const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+          session = { ...refreshed, user: refreshed.user || session.user };
+          if (!session.user?.id) throw new Error("Session refresh did not return a user.");
+        }
+        persistSession(session);
+        currentEmail = session.user.id;
+        await request("/auth/v1/user");
+        await showDashboard();
+      } catch (error) {
+        persistSession(null);
+        currentEmail = null;
+        showAuthMessage("Your saved session could not be restored. Please sign in again. " + error.message);
+      }
+    }
+    initializeApp();
   </script>
 </body>
 </html>
