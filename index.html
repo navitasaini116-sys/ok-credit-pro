@@ -391,6 +391,16 @@
     .status.pending { color: #9b7322; background: #fff7e7; }
     .status.overdue { color: #b84b49; background: #fff0ef; }
     .empty-row { height: 72px; color: var(--muted); text-align: center; }
+    .row-actions { display: flex; gap: 8px; white-space: nowrap; }
+    .row-actions button, .customer-link {
+      border: 0;
+      padding: 5px 0;
+      color: var(--blue);
+      background: none;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .row-actions .delete-action { color: var(--red); }
 
     /* Modal */
     .modal-backdrop {
@@ -501,9 +511,9 @@
       </div>
 
       <nav class="nav">
-        <button class="active" title="Overview"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
-        <button title="Customers"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
-        <button title="Transactions"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="m7 3-4 3 4 3M17 9l4 3-4 3"/></svg><span>Transactions</span></button>
+        <button class="active" title="Overview" onclick="navigateTo('overview', this)"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+        <button title="Customers" onclick="navigateTo('customers', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
+        <button title="Transactions" onclick="navigateTo('transactions', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="m7 3-4 3 4 3M17 9l4 3-4 3"/></svg><span>Transactions</span></button>
         <button title="Credit score"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg><span>Credit score</span></button>
         <div class="nav-label">Workspace</div>
         <button title="Reports"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Reports</span></button>
@@ -533,13 +543,13 @@
 
       <div class="content">
         <div class="content-heading">
-          <div><h1 id="welcome">Good morning, Alex</h1><p>Here is what is happening with your account today.</p></div>
+          <div><h1 id="pageHeading">Good morning, Alex</h1><p id="pageSubtitle">Your demo data is saved in this browser only; it is not shared across devices.</p></div>
           <button class="primary add-button" onclick="openModal()">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New transaction</span>
           </button>
         </div>
 
-        <div class="stats">
+        <div class="stats" id="overviewStats">
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Total receivable</span><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
             <div class="stat-value" id="receivable">€0.00</div>
@@ -562,8 +572,8 @@
           </div>
         </div>
 
-        <div class="dashboard-grid">
-          <section class="panel chart-panel">
+        <div class="dashboard-grid" id="overviewPanels">
+          <section class="panel chart-panel overview-only">
             <div class="panel-head"><h2>Cash flow</h2><div class="legend"><span><i></i>Received</span><span><i class="light"></i>Receivable</span></div></div>
             <div class="chart-wrap">
               <div class="chart">
@@ -581,8 +591,8 @@
             </div>
           </section>
 
-          <section class="panel">
-            <div class="panel-head"><h2>Recent activity</h2><button class="panel-action" onclick="openModal()">View all</button></div>
+          <section class="panel overview-only">
+            <div class="panel-head"><h2>Recent activity</h2><button class="panel-action" onclick="navigateTo('transactions')">View all</button></div>
             <div class="activity-list" id="activityList">
               <div class="activity-item"><div class="activity-avatar">KS</div><div class="activity-info"><strong>Kim Stone</strong><small>Invoice #1042</small></div><div class="activity-amount">€1,250<small>Paid</small></div></div>
               <div class="activity-item"><div class="activity-avatar">NP</div><div class="activity-info"><strong>Noah Patel</strong><small>Invoice #1041</small></div><div class="activity-amount">€860<small>Paid</small></div></div>
@@ -590,12 +600,21 @@
             </div>
           </section>
 
-          <section class="panel table-panel">
+          <section class="panel table-panel" id="transactionPanel">
             <div class="panel-head"><h2>Transactions</h2><button class="panel-action" onclick="openModal()">Add transaction</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Customer</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+                <thead><tr><th>Customer</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody id="transactions"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel table-panel hidden" id="customerPanel">
+            <div class="panel-head"><h2>Customers</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Customer</th><th>Transactions</th><th>Total</th><th>Outstanding</th><th>Actions</th></tr></thead>
+                <tbody id="customers"></tbody>
               </table>
             </div>
           </section>
@@ -613,13 +632,16 @@
         <label class="modal-field"><span>Amount (€)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
         <label class="modal-field"><span>Status</span><select id="transactionStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></label>
       </div>
-      <div class="modal-foot"><button class="primary secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="addTransaction()">Add transaction</button></div>
+      <p class="auth-message" id="transactionMessage" role="alert" style="padding:0 22px"></p>
+      <div class="modal-foot"><button class="primary secondary" onclick="closeModal()">Cancel</button><button class="primary" id="saveTransactionButton" onclick="addTransaction()">Add transaction</button></div>
     </div>
   </div>
 
   <script>
     const KEY = "okCreditProDemoV1";
     let currentEmail = null;
+    let editingIndex = -1;
+    let selectedCustomer = "";
 
     function getAccounts() {
       try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
@@ -681,12 +703,48 @@
       document.getElementById("auth").classList.add("hidden");
       document.getElementById("dashboard").classList.remove("hidden");
       const firstName = account.name.split(" ")[0];
-      document.getElementById("welcome").textContent = "Good morning, " + firstName;
+      document.getElementById("pageHeading").textContent = "Good morning, " + firstName;
       document.getElementById("sidebarName").textContent = account.name;
       document.getElementById("avatar").textContent = account.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+      navigateTo("overview");
       renderTransactions();
     }
-    function openModal() { document.getElementById("transactionModal").classList.remove("hidden"); }
+    function navigateTo(view, button, keepCustomerFilter = false) {
+      if (!keepCustomerFilter) selectedCustomer = "";
+      document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+      if (button) button.classList.add("active");
+      else {
+        const navButton = Array.from(document.querySelectorAll(".nav button")).find(item => item.title.toLowerCase() === view);
+        if (navButton) navButton.classList.add("active");
+      }
+      document.getElementById("overviewStats").classList.toggle("hidden", view !== "overview");
+      document.querySelectorAll(".overview-only").forEach(item => item.classList.toggle("hidden", view !== "overview"));
+      document.getElementById("transactionPanel").classList.toggle("hidden", view === "customers");
+      document.getElementById("customerPanel").classList.toggle("hidden", view !== "customers");
+      document.getElementById("pageHeading").textContent = view === "customers" ? "Customers" : view === "transactions" ? "Transactions" : "Good morning, " + (getAccounts()[currentEmail]?.name.split(" ")[0] || "there");
+      document.getElementById("pageSubtitle").textContent = view === "customers"
+        ? "Review customer activity and open their transaction history."
+        : view === "transactions" ? "Search, update, and remove your demo transactions."
+        : "Your demo data is saved in this browser only; it is not shared across devices.";
+      renderTransactions();
+    }
+    function openModal(index = -1) {
+      editingIndex = index;
+      document.getElementById("modalTitle").textContent = index < 0 ? "New transaction" : "Edit transaction";
+      document.getElementById("saveTransactionButton").textContent = index < 0 ? "Add transaction" : "Save changes";
+      document.getElementById("transactionMessage").textContent = "";
+      if (index >= 0) {
+        const item = getAccounts()[currentEmail].transactions[index];
+        document.getElementById("customerName").value = item.customer || "";
+        document.getElementById("description").value = item.description || "";
+        document.getElementById("amount").value = item.amount;
+        document.getElementById("transactionStatus").value = item.status || "Paid";
+      } else {
+        ["customerName", "description", "amount"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("transactionStatus").value = "Paid";
+      }
+      document.getElementById("transactionModal").classList.remove("hidden");
+    }
     function closeModal() { document.getElementById("transactionModal").classList.add("hidden"); }
     function addTransaction() {
       if (!currentEmail) return;
@@ -694,60 +752,107 @@
       const description = document.getElementById("description").value.trim();
       const amount = Number(document.getElementById("amount").value);
       const status = document.getElementById("transactionStatus").value;
-      if (!customer || !description || !Number.isFinite(amount) || amount <= 0) return;
+      if (!customer || !description || !Number.isFinite(amount) || amount <= 0) {
+        document.getElementById("transactionMessage").textContent = "Enter a customer, description, and amount greater than zero.";
+        return;
+      }
       const accounts = getAccounts();
-      accounts[currentEmail].transactions.unshift({
-        customer, description, amount, status,
-        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-      });
+      const transactions = accounts[currentEmail].transactions || [];
+      const item = { customer, description, amount, status, date: editingIndex < 0
+        ? new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        : transactions[editingIndex].date };
+      if (editingIndex < 0) transactions.unshift(item);
+      else transactions[editingIndex] = item;
+      accounts[currentEmail].transactions = transactions;
       saveAccounts(accounts);
-      document.getElementById("customerName").value = "";
-      document.getElementById("description").value = "";
-      document.getElementById("amount").value = "";
-      document.getElementById("transactionStatus").value = "Paid";
+      editingIndex = -1;
       closeModal();
+      renderTransactions();
+    }
+    function deleteTransaction(index) {
+      if (!currentEmail || !confirm("Delete this transaction? This cannot be undone.")) return;
+      const accounts = getAccounts();
+      accounts[currentEmail].transactions.splice(index, 1);
+      saveAccounts(accounts);
       renderTransactions();
     }
     function renderTransactions() {
       if (!currentEmail) return;
       const account = getAccounts()[currentEmail];
       const rows = account.transactions || [];
-      const query = (document.getElementById("searchInput").value || "").toLowerCase();
-      const filtered = rows.filter(row =>
-        (row.customer || "").toLowerCase().includes(query) ||
-        (row.description || "").toLowerCase().includes(query) ||
-        (row.status || "").toLowerCase().includes(query)
-      );
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = rows.filter(row => {
+        const matchesQuery = (row.customer || "").toLowerCase().includes(query) ||
+          (row.description || "").toLowerCase().includes(query) ||
+          (row.status || "").toLowerCase().includes(query);
+        return matchesQuery && (!selectedCustomer || (row.customer || "").toLowerCase() === selectedCustomer);
+      });
       const tbody = document.getElementById("transactions");
       tbody.innerHTML = "";
-      let paid = 0, pending = 0;
+      let paid = 0, overdue = 0;
       rows.forEach(item => {
         const status = item.status || "Paid";
         if (status === "Paid") paid += item.amount;
-        if (status === "Pending" || status === "Overdue") pending += item.amount;
+        if (status === "Overdue") overdue += item.amount;
       });
       document.getElementById("received").textContent = "€" + paid.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById("receivable").textContent = "€" + rows.reduce((sum, item) => sum + item.amount, 0).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById("overdue").textContent = "€" + pending.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("receivable").textContent = "€" + rows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : item.amount), 0).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("overdue").textContent = "€" + overdue.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
       if (!filtered.length) {
         const tr = document.createElement("tr");
-        tr.innerHTML = '<td colspan="5" class="empty-row">No transactions found.</td>';
+        tr.innerHTML = '<td colspan="6" class="empty-row">No transactions found.</td>';
         tbody.appendChild(tr);
-        return;
+      } else {
+        filtered.forEach(item => {
+          const index = rows.indexOf(item);
+          const tr = document.createElement("tr");
+          const status = item.status || "Paid";
+          const initials = (item.customer || "Demo User").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+          tr.innerHTML =
+            '<td><div class="customer"><span class="avatar">' + initials + '</span><strong>' + escapeHtml(item.customer || "Demo User") + '</strong></div></td>' +
+            '<td>' + escapeHtml(item.description) + '</td>' +
+            '<td><strong>€' + item.amount.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong></td>' +
+            '<td>' + escapeHtml(item.date) + '</td>' +
+            '<td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>' +
+            '<td><div class="row-actions"><button onclick="openModal(' + index + ')">Edit</button><button class="delete-action" onclick="deleteTransaction(' + index + ')">Delete</button></div></td>';
+          tbody.appendChild(tr);
+        });
       }
-      filtered.forEach(item => {
-        const tr = document.createElement("tr");
-        const status = item.status || "Paid";
-        const initials = (item.customer || "Demo User").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
-        tr.innerHTML =
-          '<td><div class="customer"><span class="avatar">' + initials + '</span><strong>' + escapeHtml(item.customer || "Demo User") + '</strong></div></td>' +
-          '<td>' + escapeHtml(item.description) + '</td>' +
-          '<td><strong>€' + item.amount.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong></td>' +
-          '<td>' + escapeHtml(item.date) + '</td>' +
-          '<td><span class="status ' + status.toLowerCase() + '">' + status + '</span></td>';
-        tbody.appendChild(tr);
+
+      const activityList = document.getElementById("activityList");
+      activityList.innerHTML = "";
+      rows.slice(0, 3).forEach(item => {
+        const activity = document.createElement("div");
+        activity.className = "activity-item";
+        const initials = (item.customer || "?").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+        activity.innerHTML = '<div class="activity-avatar">' + escapeHtml(initials) + '</div><div class="activity-info"><strong>' + escapeHtml(item.customer) + '</strong><small>' + escapeHtml(item.description) + '</small></div><div class="activity-amount">€' + Number(item.amount).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '<small>' + escapeHtml(item.status || "Paid") + '</small></div>';
+        activityList.appendChild(activity);
       });
+
+      const customers = new Map();
+      rows.forEach(item => {
+        const name = (item.customer || "Demo User").trim();
+        const key = name.toLowerCase();
+        const customer = customers.get(key) || { name, count: 0, total: 0, outstanding: 0 };
+        customer.count++;
+        customer.total += Number(item.amount) || 0;
+        if (item.status === "Pending" || item.status === "Overdue") customer.outstanding += Number(item.amount) || 0;
+        customers.set(key, customer);
+      });
+      const customerBody = document.getElementById("customers");
+      customerBody.innerHTML = "";
+      const visibleCustomers = Array.from(customers.entries()).filter(([, customer]) => customer.name.toLowerCase().includes(query));
+      if (!visibleCustomers.length) customerBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + (customers.size ? "No customers found." : "No customers yet. Add a transaction to get started.") + '</td></tr>';
+      visibleCustomers.forEach(([key, customer]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td><strong>' + escapeHtml(customer.name) + '</strong></td><td>' + customer.count + '</td><td>€' + customer.total.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>€' + customer.outstanding.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td><button class="customer-link" data-customer="' + escapeHtml(key) + '" onclick="viewCustomerTransactions(this.dataset.customer)">View transactions</button></td>';
+        customerBody.appendChild(tr);
+      });
+    }
+    function viewCustomerTransactions(customer) {
+      selectedCustomer = customer;
+      navigateTo("transactions", null, true);
     }
     function escapeHtml(value) {
       const div = document.createElement("div");
