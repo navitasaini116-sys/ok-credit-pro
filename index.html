@@ -379,6 +379,31 @@
     .activity-amount small { display: block; margin-top: 4px; color: var(--green); font-size: 9px; }
 
     .table-panel { grid-column: 1 / -1; margin-top: 0; }
+    .module-panel { grid-column: 1 / -1; }
+    .module-content { display: grid; grid-template-columns: minmax(180px, .7fr) 1.3fr; align-items: center; gap: 24px; padding: 26px; }
+    .module-content h3 { margin: 0 0 10px; }
+    .module-content p { max-width: 680px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .score-card { display: grid; justify-items: center; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfd; }
+    .score-caption, .report-summary span { color: var(--muted); font-size: 12px; }
+    .score-card strong { color: var(--blue); font-size: 56px; line-height: 1.1; }
+    .score-rating { color: #806328; font-size: 12px; font-weight: 750; }
+    .report-controls { display: flex; align-items: center; gap: 14px; }
+    .report-controls select, .settings-field input, .settings-field select {
+      min-height: 40px;
+      border: 1px solid #dfe5ec;
+      border-radius: 8px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .report-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 18px; }
+    .report-summary div { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+    .report-summary strong { font-size: 19px; }
+    .settings-form { display: grid; gap: 16px; max-width: 500px; padding: 24px; }
+    .settings-field { display: grid; gap: 7px; color: #637187; font-size: 12px; font-weight: 700; }
+    .settings-field input, .settings-field select { width: 100%; }
+    .settings-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .settings-message { min-height: 18px; margin: 0; color: var(--green); font-size: 12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th { height: 42px; color: #9aa4b2; background: #fafbfd; font-size: 10px; text-align: left; text-transform: uppercase; letter-spacing: .5px; }
@@ -461,6 +486,10 @@
       .stat-card { min-height: 112px; }
       .modal-body { grid-template-columns: 1fr; }
       .modal-field.full { grid-column: 1; }
+      .report-summary { grid-template-columns: 1fr; }
+      .report-controls { gap: 6px; }
+      .report-controls select { max-width: 130px; }
+      .module-content { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -514,10 +543,10 @@
         <button class="active" title="Overview" onclick="navigateTo('overview', this)"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
         <button title="Customers" onclick="navigateTo('customers', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
         <button title="Transactions" onclick="navigateTo('transactions', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="m7 3-4 3 4 3M17 9l4 3-4 3"/></svg><span>Transactions</span></button>
-        <button title="Credit score"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg><span>Credit score</span></button>
+        <button title="Credit score" onclick="navigateTo('credit-score', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg><span>Credit score</span></button>
         <div class="nav-label">Workspace</div>
-        <button title="Reports"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Reports</span></button>
-        <button title="Settings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2v-.49A1.7 1.7 0 0 0 12.38 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.42 15a1.7 1.7 0 0 0-1.55-1H7.4v-2h.47A1.7 1.7 0 0 0 9.42 11a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.38 8a1.7 1.7 0 0 0 1-1.55V6h2v.45A1.7 1.7 0 0 0 16.44 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.55 1h.45v2h-.45A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button>
+        <button title="Reports" onclick="navigateTo('reports', this)"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Reports</span></button>
+        <button title="Settings" onclick="navigateTo('settings', this)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2v-.49A1.7 1.7 0 0 0 12.38 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.42 15a1.7 1.7 0 0 0-1.55-1H7.4v-2h.47A1.7 1.7 0 0 0 9.42 11a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.38 8a1.7 1.7 0 0 0 1-1.55V6h2v.45A1.7 1.7 0 0 0 16.44 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.55 1h.45v2h-.45A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -536,7 +565,7 @@
       <header class="topbar">
         <div class="topbar-title">Dashboard</div>
         <div class="topbar-actions">
-          <label class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" placeholder="Search" oninput="renderTransactions()"></label>
+          <label class="search" id="searchControl"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" placeholder="Search" oninput="renderTransactions()"></label>
           <button class="icon-button" title="Notifications"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span></button>
         </div>
       </header>
@@ -544,7 +573,7 @@
       <div class="content">
         <div class="content-heading">
           <div><h1 id="pageHeading">Good morning, Alex</h1><p id="pageSubtitle">Your demo data is saved in this browser only; it is not shared across devices.</p></div>
-          <button class="primary add-button" onclick="openModal()">
+          <button class="primary add-button" id="addTransactionButton" onclick="openModal()">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New transaction</span>
           </button>
         </div>
@@ -567,7 +596,7 @@
           </div>
           <div class="stat-card">
             <div class="stat-head"><span class="stat-title">Credit score</span><span class="stat-icon red"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg></span></div>
-            <div class="stat-value">720</div>
+            <div class="stat-value" id="overviewCreditScore">720</div>
             <div class="stat-meta"><span class="trend">Excellent</span><span>fictional score</span></div>
           </div>
         </div>
@@ -617,6 +646,55 @@
                 <tbody id="customers"></tbody>
               </table>
             </div>
+          </section>
+          <section class="panel module-panel hidden" id="creditScorePanel">
+            <div class="panel-head"><h2>Credit score</h2></div>
+            <div class="module-content">
+              <div class="score-card">
+                <span class="score-caption">Illustrative demo score</span>
+                <strong id="creditScoreValue">720</strong>
+                <span class="score-rating">Good</span>
+              </div>
+              <div>
+                <h3>Your sample score</h3>
+                <p>This is fictional sample information for demonstrating the dashboard. It is not a credit assessment, is not supplied by a credit bureau, and does not affect anyone's credit file.</p>
+                <p>To view or change a real credit score, use an authorized credit bureau or financial provider.</p>
+              </div>
+            </div>
+          </section>
+          <section class="panel module-panel hidden" id="reportsPanel">
+            <div class="panel-head">
+              <h2>Transaction report</h2>
+              <div class="report-controls">
+                <select id="reportPeriod" aria-label="Report period" onchange="renderReports()">
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="all">All time</option>
+                </select>
+                <button class="panel-action" onclick="downloadReport()">Download CSV</button>
+              </div>
+            </div>
+            <div class="report-summary">
+              <div><span>Transactions</span><strong id="reportCount">0</strong></div>
+              <div><span>Received</span><strong id="reportReceived">€0.00</strong></div>
+              <div><span>Outstanding</span><strong id="reportOutstanding">€0.00</strong></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody id="reportTransactions"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel module-panel hidden" id="settingsPanel">
+            <div class="panel-head"><h2>Workspace settings</h2></div>
+            <form class="settings-form" onsubmit="saveSettings(event)">
+              <label class="settings-field"><span>Display name</span><input id="settingsName" required maxlength="80"></label>
+              <label class="settings-field"><span>Currency</span><select id="settingsCurrency"><option value="EUR">Euro (EUR)</option><option value="USD">US dollar (USD)</option><option value="GBP">British pound (GBP)</option></select></label>
+              <p class="settings-note">These preferences are saved in this browser for this demo workspace.</p>
+              <p class="settings-message" id="settingsMessage" role="status"></p>
+              <button class="primary" type="submit">Save settings</button>
+            </form>
           </section>
         </div>
       </div>
@@ -674,7 +752,7 @@
       }
       const accounts = getAccounts();
       if (accounts[email]) { message.textContent = "An account with that email already exists."; return; }
-      accounts[email] = { name, passwordHash: await hashPassword(password), transactions: [] };
+      accounts[email] = { name, passwordHash: await hashPassword(password), currency: "EUR", transactions: [] };
       saveAccounts(accounts);
       message.textContent = "Account created. You can now sign in.";
       setTimeout(toggleAuth, 500);
@@ -719,14 +797,29 @@
       }
       document.getElementById("overviewStats").classList.toggle("hidden", view !== "overview");
       document.querySelectorAll(".overview-only").forEach(item => item.classList.toggle("hidden", view !== "overview"));
-      document.getElementById("transactionPanel").classList.toggle("hidden", view === "customers");
+      document.getElementById("transactionPanel").classList.toggle("hidden", view !== "overview" && view !== "transactions");
       document.getElementById("customerPanel").classList.toggle("hidden", view !== "customers");
-      document.getElementById("pageHeading").textContent = view === "customers" ? "Customers" : view === "transactions" ? "Transactions" : "Good morning, " + (getAccounts()[currentEmail]?.name.split(" ")[0] || "there");
-      document.getElementById("pageSubtitle").textContent = view === "customers"
-        ? "Review customer activity and open their transaction history."
-        : view === "transactions" ? "Search, update, and remove your demo transactions."
-        : "Your demo data is saved in this browser only; it is not shared across devices.";
+      document.getElementById("creditScorePanel").classList.toggle("hidden", view !== "credit-score");
+      document.getElementById("reportsPanel").classList.toggle("hidden", view !== "reports");
+      document.getElementById("settingsPanel").classList.toggle("hidden", view !== "settings");
+      document.getElementById("addTransactionButton").classList.toggle("hidden", view === "credit-score" || view === "reports" || view === "settings");
+      document.getElementById("searchControl").classList.toggle("hidden", view === "credit-score" || view === "reports" || view === "settings");
+      const account = getAccounts()[currentEmail];
+      const firstName = account?.name.split(" ")[0] || "there";
+      const pageContent = {
+        overview: ["Good morning, " + firstName, "Your demo data is saved in this browser only; it is not shared across devices."],
+        customers: ["Customers", "Review customer activity and open their transaction history."],
+        transactions: ["Transactions", "Search, update, and remove your demo transactions."],
+        "credit-score": ["Credit score", "View fictional sample information only; this is not a real credit assessment."],
+        reports: ["Reports", "Review and export transaction activity from this demo workspace."],
+        settings: ["Settings", "Manage the name and currency used in this browser."]
+      }[view] || ["Dashboard", ""];
+      document.getElementById("pageHeading").textContent = pageContent[0];
+      document.getElementById("pageSubtitle").textContent = pageContent[1];
+      if (view === "settings") renderSettings();
       renderTransactions();
+      renderReports();
+      renderCreditScore();
     }
     function openModal(index = -1) {
       editingIndex = index;
@@ -795,9 +888,9 @@
         if (status === "Paid") paid += item.amount;
         if (status === "Overdue") overdue += item.amount;
       });
-      document.getElementById("received").textContent = "€" + paid.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById("receivable").textContent = "€" + rows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : item.amount), 0).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById("overdue").textContent = "€" + overdue.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("received").textContent = formatCurrency(paid);
+      document.getElementById("receivable").textContent = formatCurrency(rows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : item.amount), 0));
+      document.getElementById("overdue").textContent = formatCurrency(overdue);
 
       if (!filtered.length) {
         const tr = document.createElement("tr");
@@ -812,7 +905,7 @@
           tr.innerHTML =
             '<td><div class="customer"><span class="avatar">' + initials + '</span><strong>' + escapeHtml(item.customer || "Demo User") + '</strong></div></td>' +
             '<td>' + escapeHtml(item.description) + '</td>' +
-            '<td><strong>€' + item.amount.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong></td>' +
+            '<td><strong>' + formatCurrency(item.amount) + '</strong></td>' +
             '<td>' + escapeHtml(item.date) + '</td>' +
             '<td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>' +
             '<td><div class="row-actions"><button onclick="openModal(' + index + ')">Edit</button><button class="delete-action" onclick="deleteTransaction(' + index + ')">Delete</button></div></td>';
@@ -826,7 +919,7 @@
         const activity = document.createElement("div");
         activity.className = "activity-item";
         const initials = (item.customer || "?").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
-        activity.innerHTML = '<div class="activity-avatar">' + escapeHtml(initials) + '</div><div class="activity-info"><strong>' + escapeHtml(item.customer) + '</strong><small>' + escapeHtml(item.description) + '</small></div><div class="activity-amount">€' + Number(item.amount).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '<small>' + escapeHtml(item.status || "Paid") + '</small></div>';
+        activity.innerHTML = '<div class="activity-avatar">' + escapeHtml(initials) + '</div><div class="activity-info"><strong>' + escapeHtml(item.customer) + '</strong><small>' + escapeHtml(item.description) + '</small></div><div class="activity-amount">' + formatCurrency(item.amount) + '<small>' + escapeHtml(item.status || "Paid") + '</small></div>';
         activityList.appendChild(activity);
       });
 
@@ -846,9 +939,86 @@
       if (!visibleCustomers.length) customerBody.innerHTML = '<tr><td colspan="5" class="empty-row">' + (customers.size ? "No customers found." : "No customers yet. Add a transaction to get started.") + '</td></tr>';
       visibleCustomers.forEach(([key, customer]) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = '<td><strong>' + escapeHtml(customer.name) + '</strong></td><td>' + customer.count + '</td><td>€' + customer.total.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>€' + customer.outstanding.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td><button class="customer-link" data-customer="' + escapeHtml(key) + '" onclick="viewCustomerTransactions(this.dataset.customer)">View transactions</button></td>';
+        tr.innerHTML = '<td><strong>' + escapeHtml(customer.name) + '</strong></td><td>' + customer.count + '</td><td>' + formatCurrency(customer.total) + '</td><td>' + formatCurrency(customer.outstanding) + '</td><td><button class="customer-link" data-customer="' + escapeHtml(key) + '" onclick="viewCustomerTransactions(this.dataset.customer)">View transactions</button></td>';
         customerBody.appendChild(tr);
       });
+    }
+    function getReportTransactions() {
+      const rows = getAccounts()[currentEmail].transactions || [];
+      const period = document.getElementById("reportPeriod").value;
+      if (period === "all") return rows;
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      start.setDate(start.getDate() - Number(period) + 1);
+      return rows.filter(item => {
+        const date = new Date(item.date);
+        return !Number.isNaN(date.getTime()) && date >= start && date <= now;
+      });
+    }
+    function renderReports() {
+      if (!currentEmail) return;
+      const reportRows = getReportTransactions();
+      const received = reportRows.reduce((sum, item) => sum + (item.status === "Paid" ? Number(item.amount) || 0 : 0), 0);
+      const outstanding = reportRows.reduce((sum, item) => sum + (item.status === "Paid" ? 0 : Number(item.amount) || 0), 0);
+      document.getElementById("reportCount").textContent = reportRows.length;
+      document.getElementById("reportReceived").textContent = formatCurrency(received);
+      document.getElementById("reportOutstanding").textContent = formatCurrency(outstanding);
+      const body = document.getElementById("reportTransactions");
+      body.innerHTML = "";
+      if (!reportRows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="empty-row">No transactions in this period.</td></tr>';
+        return;
+      }
+      reportRows.forEach(item => {
+        const row = document.createElement("tr");
+        const status = item.status || "Paid";
+        row.innerHTML = '<td>' + escapeHtml(item.date) + '</td><td>' + escapeHtml(item.customer) + '</td><td>' + escapeHtml(item.description) + '</td><td><strong>' + formatCurrency(item.amount) + '</strong></td><td><span class="status ' + status.toLowerCase() + '">' + escapeHtml(status) + '</span></td>';
+        body.appendChild(row);
+      });
+    }
+    function downloadReport() {
+      if (!currentEmail) return;
+      const reportRows = getReportTransactions();
+      const csvCell = value => {
+        const text = String(value ?? "").replace(/^[=+\-@\t\r]/, "'$&");
+        return '"' + text.replace(/"/g, '""') + '"';
+      };
+      const csv = [["Date", "Customer", "Description", "Amount", "Currency", "Status"], ...reportRows.map(item => [
+        item.date, item.customer, item.description, item.amount, getAccounts()[currentEmail].currency || "EUR", item.status || "Paid"
+      ])].map(row => row.map(csvCell).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ok-credit-pro-transactions.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function renderCreditScore() {
+      if (!currentEmail) return;
+      const score = getAccounts()[currentEmail].creditScore || 720;
+      document.getElementById("creditScoreValue").textContent = score;
+      document.getElementById("overviewCreditScore").textContent = score;
+    }
+    function renderSettings() {
+      const account = getAccounts()[currentEmail];
+      document.getElementById("settingsName").value = account.name || "";
+      document.getElementById("settingsCurrency").value = account.currency || "EUR";
+      document.getElementById("settingsMessage").textContent = "";
+    }
+    function saveSettings(event) {
+      event.preventDefault();
+      const accounts = getAccounts();
+      const account = accounts[currentEmail];
+      account.name = document.getElementById("settingsName").value.trim();
+      account.currency = document.getElementById("settingsCurrency").value;
+      saveAccounts(accounts);
+      document.getElementById("sidebarName").textContent = account.name;
+      document.getElementById("avatar").textContent = account.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("settingsMessage").textContent = "Settings saved.";
+      renderTransactions();
+      renderReports();
     }
     function viewCustomerTransactions(customer) {
       selectedCustomer = customer;
@@ -858,6 +1028,10 @@
       const div = document.createElement("div");
       div.textContent = String(value);
       return div.innerHTML;
+    }
+    function formatCurrency(amount) {
+      const currency = getAccounts()[currentEmail]?.currency || "EUR";
+      return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(Number(amount) || 0);
     }
 
     // Open directly into a safe demo workspace. Account sign-in remains available
