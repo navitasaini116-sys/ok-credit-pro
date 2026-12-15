@@ -1,206 +1,756 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OK Credit Pro</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f7fc;color:#183153}
-header{background:#0754a6;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:23px}
-main{max-width:950px;margin:35px auto;padding:0 18px}
-.card{background:white;padding:25px;border-radius:14px;box-shadow:0 4px 18px #18315312;margin-bottom:20px}
-h2{margin-top:0;color:#0754a6}
-input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd8e5;border-radius:8px;font-size:15px}
-button{border:0;border-radius:8px;padding:12px 18px;background:#0754a6;color:white;font-size:15px;cursor:pointer;margin:4px}
-button.secondary{background:#e8f1fb;color:#0754a6}
-button.danger{background:#b83232}
-button:hover{opacity:.9}
-.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.stat{background:#edf5ff;padding:18px;border-radius:10px}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-small,.muted{color:#65758a}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e6edf5}
-footer{text-align:center;padding:25px;color:#718096;font-size:12px}
-.notice{background:#fff5d9;color:#72520a;padding:12px;border-radius:8px;margin-bottom:18px;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OK Credit Pro</title>
+  <style>
+    :root {
+      --navy: #10243e;
+      --blue: #2f67d3;
+      --blue-dark: #2455b5;
+      --blue-light: #edf4ff;
+      --green: #26a56a;
+      --amber: #e7a52b;
+      --red: #df5a58;
+      --ink: #1c2b3f;
+      --muted: #7c8999;
+      --line: #edf0f4;
+      --panel: #ffffff;
+      --canvas: #f5f7fb;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    /* Authentication */
+    #auth {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      background: #fff;
+    }
+    .auth-art {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 56px 7%;
+      color: #fff;
+      background:
+        linear-gradient(145deg, rgba(16,36,62,.15), rgba(16,36,62,.82)),
+        url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85") center/cover;
+    }
+    .auth-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(16,36,62,.48), transparent 70%);
+    }
+    .auth-copy { position: relative; max-width: 520px; }
+    .auth-copy .brand-mark { margin-bottom: 28px; }
+    .auth-copy h1 {
+      margin: 0 0 12px;
+      font-size: clamp(38px, 5vw, 64px);
+      line-height: 1.04;
+      letter-spacing: -2.5px;
+    }
+    .auth-copy p { margin: 0; color: rgba(255,255,255,.82); font-size: 18px; }
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 52px;
+    }
+    .auth-box { width: 100%; max-width: 336px; }
+    .auth-box h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -1px; }
+    .auth-box .subtitle { margin: 0 0 28px; color: var(--muted); }
+    .field { display: block; margin-bottom: 16px; }
+    .field span { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .field input, .modal-field input, .modal-field select {
+      width: 100%;
+      height: 46px;
+      border: 1px solid #dfe5ec;
+      border-radius: 8px;
+      padding: 0 13px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+    }
+    .field input:focus, .modal-field input:focus, .modal-field select:focus {
+      border-color: #91abe2;
+      box-shadow: 0 0 0 3px #edf4ff;
+    }
+    .primary {
+      border: 0;
+      border-radius: 8px;
+      height: 46px;
+      padding: 0 18px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 750;
+    }
+    .primary:hover { background: var(--blue-dark); }
+    .auth-submit { width: 100%; margin-top: 4px; }
+    .auth-switch { text-align: center; margin: 20px 0 0; color: var(--muted); font-size: 13px; }
+    .auth-switch button { border: 0; background: none; color: var(--blue); font-weight: 700; }
+    .auth-message { min-height: 20px; margin: 12px 0 0; color: var(--red); font-size: 13px; }
+    .demo-note {
+      margin-top: 28px;
+      border: 1px solid #f0dfaa;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #806328;
+      background: #fffaf0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Dashboard */
+    #dashboard { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      z-index: 20;
+      inset: 0 auto 0 0;
+      width: 236px;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 10px;
+      color: var(--navy);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--blue);
+    }
+    .brand-mark .icon { width: 22px; height: 22px; stroke-width: 2.2; }
+    .nav { display: grid; gap: 5px; margin-top: 34px; }
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 12px;
+      color: #758194;
+      background: transparent;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .nav button.active { color: var(--blue); background: var(--blue-light); }
+    .nav button:hover { color: var(--blue); }
+    .nav-label {
+      margin: 24px 12px 8px;
+      color: #adb5c1;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .sidebar-bottom { margin-top: auto; }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 8px 4px;
+      border-top: 1px solid var(--line);
+    }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .sidebar-user strong, .sidebar-user small { display: block; }
+    .sidebar-user strong { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .sidebar-user small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+
+    .main { margin-left: 236px; min-height: 100vh; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-title { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .search {
+      display: flex;
+      align-items: center;
+      width: 220px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 11px;
+      color: #9aa4b2;
+      background: #fafbfd;
+    }
+    .search input { width: 100%; border: 0; outline: 0; padding-left: 8px; background: transparent; }
+    .icon-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #6d7989;
+      background: #fff;
+    }
+    .notification-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .content { max-width: 1460px; margin: 0 auto; padding: 28px 34px 40px; }
+    .content-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .content-heading h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.8px; }
+    .content-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .add-button { height: 42px; display: flex; align-items: center; gap: 8px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      min-height: 132px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 4px 16px rgba(29,48,77,.025);
+    }
+    .stat-head { display: flex; align-items: center; justify-content: space-between; }
+    .stat-title { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--blue);
+      background: var(--blue-light);
+    }
+    .stat-icon.green { color: var(--green); background: #edf8f2; }
+    .stat-icon.amber { color: var(--amber); background: #fff7e7; }
+    .stat-icon.red { color: var(--red); background: #fff0ef; }
+    .stat-value { margin-top: 16px; font-size: 25px; line-height: 1; font-weight: 800; letter-spacing: -.7px; }
+    .stat-meta { display: flex; align-items: center; gap: 5px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .trend { color: var(--green); font-weight: 800; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, .75fr);
+      gap: 14px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 4px 16px rgba(29,48,77,.025);
+    }
+    .panel-head {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 { margin: 0; font-size: 14px; }
+    .panel-action { border: 0; color: var(--blue); background: none; font-size: 12px; font-weight: 750; }
+    .chart-panel { min-height: 310px; }
+    .chart-wrap { height: 250px; padding: 18px 18px 12px; }
+    .chart {
+      position: relative;
+      height: 100%;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(25% - 1px), #edf0f4 calc(25% - 1px), #edf0f4 25%);
+    }
+    .chart-bars {
+      position: absolute;
+      inset: 0 6px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 12px;
+    }
+    .bar-group { height: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 5px; }
+    .bar {
+      width: min(14px, 38%);
+      min-height: 4px;
+      border-radius: 4px 4px 1px 1px;
+      background: #b9cdf3;
+    }
+    .bar.receive { background: var(--blue); }
+    .chart-labels {
+      position: absolute;
+      inset: auto 6px 0;
+      display: flex;
+      justify-content: space-around;
+      color: #9aa4b2;
+      font-size: 10px;
+    }
+    .chart-labels span { flex: 1; text-align: center; }
+    .legend { display: flex; gap: 16px; color: var(--muted); font-size: 11px; }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--blue); }
+    .legend i.light { background: #b9cdf3; }
+
+    .activity-list { padding: 4px 18px 8px; }
+    .activity-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 64px;
+      border-bottom: 1px solid var(--line);
+    }
+    .activity-item:last-child { border-bottom: 0; }
+    .activity-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--blue); background: var(--blue-light); font-size: 11px; font-weight: 800; }
+    .activity-info strong, .activity-info small { display: block; }
+    .activity-info strong { font-size: 12px; }
+    .activity-info small { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .activity-amount { text-align: right; font-size: 12px; font-weight: 800; }
+    .activity-amount small { display: block; margin-top: 4px; color: var(--green); font-size: 9px; }
+
+    .table-panel { grid-column: 1 / -1; margin-top: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { height: 42px; color: #9aa4b2; background: #fafbfd; font-size: 10px; text-align: left; text-transform: uppercase; letter-spacing: .5px; }
+    th, td { padding: 0 18px; }
+    td { height: 58px; border-top: 1px solid var(--line); font-size: 12px; }
+    .customer { display: flex; align-items: center; gap: 9px; }
+    .customer .avatar { width: 30px; height: 30px; background: #eaf1ff; color: var(--blue); }
+    .status { display: inline-flex; align-items: center; height: 24px; border-radius: 12px; padding: 0 9px; font-size: 10px; font-weight: 800; }
+    .status.paid { color: #23845b; background: #edf8f2; }
+    .status.pending { color: #9b7322; background: #fff7e7; }
+    .status.overdue { color: #b84b49; background: #fff0ef; }
+    .empty-row { height: 72px; color: var(--muted); text-align: center; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(16,36,62,.38);
+      backdrop-filter: blur(3px);
+    }
+    .modal {
+      width: min(430px, 100%);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(16,36,62,.24);
+    }
+    .modal-head { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-close { width: 32px; height: 32px; border: 0; border-radius: 7px; color: var(--muted); background: #f5f7fa; }
+    .modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 22px; }
+    .modal-field.full { grid-column: 1 / -1; }
+    .modal-field span { display: block; margin-bottom: 7px; color: #637187; font-size: 12px; font-weight: 700; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--line); }
+    .secondary { border: 1px solid #dfe5ec; color: #627187; background: #fff; }
+
+    @media (max-width: 1050px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .table-panel { grid-column: 1; }
+    }
+    @media (max-width: 760px) {
+      #auth { grid-template-columns: 1fr; }
+      .auth-art { display: none; }
+      .auth-panel { min-height: 100vh; padding: 32px 24px; }
+      .sidebar { position: fixed; width: 72px; padding: 18px 10px; }
+      .brand { justify-content: center; padding: 0; }
+      .brand > span:last-child, .nav button span, .nav-label, .sidebar-user div:not(.avatar), .sidebar-bottom { display: none; }
+      .nav { margin-top: 24px; }
+      .nav button { justify-content: center; padding: 0; }
+      .main { margin-left: 72px; }
+      .topbar { height: 68px; padding: 0 18px; }
+      .topbar-title { font-size: 17px; }
+      .search { display: none; }
+      .content { padding: 22px 18px 32px; }
+      .content-heading { align-items: center; }
+      .content-heading h1 { font-size: 22px; }
+      .content-heading p { display: none; }
+      .add-button span { display: none; }
+      .add-button { width: 42px; justify-content: center; padding: 0; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-card { min-height: 120px; padding: 16px; }
+      .stat-value { font-size: 20px; }
+    }
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: 1fr; }
+      .stat-card { min-height: 112px; }
+      .modal-body { grid-template-columns: 1fr; }
+      .modal-field.full { grid-column: 1; }
+    }
+  </style>
 </head>
 <body>
-<header>
-<h1>OK Credit Pro</h1>
-<button id="logout" class="secondary hidden" onclick="logout()">Sign out</button>
-</header>
+  <section id="auth">
+    <div class="auth-art">
+      <div class="auth-copy">
+        <div class="brand-mark">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M7 3v8M17 3v8M5 11h14l-1 8H6l-1-8Z"/></svg>
+        </div>
+        <h1>Manage credit<br>with confidence.</h1>
+        <p>A clear view of every payment, customer and transaction.</p>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="subtitle" id="authSubtitle">Sign in to your demo workspace.</p>
 
-<main>
-<div class="notice">DEMO ONLY — No real credit scores, bank accounts, or payments. Do not enter real personal or financial information.</div>
+        <div id="loginFields">
+          <label class="field"><span>Email address</span><input id="loginEmail" type="email" value="" placeholder="you@company.com"></label>
+          <label class="field"><span>Password</span><input id="loginPassword" type="password" placeholder="Enter your password"></label>
+          <button class="primary auth-submit" onclick="login()">Sign in</button>
+        </div>
 
-<section id="auth">
-<div class="card">
-<h2>Welcome back</h2>
-<p class="muted">Sign in to your demo account.</p>
-<label>Email</label>
-<input id="loginEmail" type="email" placeholder="demo@example.com">
-<label>Demo password</label>
-<input id="loginPassword" type="password" placeholder="Create your own demo password">
-<button onclick="login()">Sign in</button>
-<p id="loginMessage" class="muted"></p>
-</div>
+        <div id="registerFields" class="hidden">
+          <label class="field"><span>Full name</span><input id="registerName" placeholder="Alex Morgan"></label>
+          <label class="field"><span>Email address</span><input id="registerEmail" type="email" placeholder="you@company.com"></label>
+          <label class="field"><span>Password</span><input id="registerPassword" type="password" placeholder="At least 6 characters"></label>
+          <button class="primary auth-submit" onclick="register()">Create demo account</button>
+        </div>
 
-<div class="card">
-<h2>Create demo account</h2>
-<label>Your display name</label>
-<input id="registerName" placeholder="Demo User">
-<label>Email</label>
-<input id="registerEmail" type="email" placeholder="demo@example.com">
-<label>Demo password</label>
-<input id="registerPassword" type="password" placeholder="Do not reuse a real password">
-<button onclick="register()">Create account</button>
-<p id="registerMessage" class="muted"></p>
-</div>
-</section>
+        <p class="auth-switch">
+          <span id="authSwitchText">New to OK Credit Pro?</span>
+          <button id="authSwitch" onclick="toggleAuth()">Create account</button>
+        </p>
+        <p id="authMessage" class="auth-message"></p>
+        <div class="demo-note">Demo workspace only. Use fictional information and do not enter real financial details.</div>
+      </div>
+    </div>
+  </section>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2 id="welcome">My Dashboard</h2>
-<p class="muted">Your personal demonstration account.</p>
-<div class="grid">
-<div class="stat">Demo balance<strong id="balance">€0.00</strong></div>
-<div class="stat">Demo credit score<strong>720</strong><small>Fictional example</small></div>
-<div class="stat">Demo transactions<strong id="count">0</strong></div>
-</div>
-</div>
+  <section id="dashboard" class="hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M7 3v8M17 3v8M5 11h14l-1 8H6l-1-8Z"/></svg></span>
+        <span>OK Credit Pro</span>
+      </div>
 
-<div class="card">
-<h2>Add a demo transaction</h2>
-<label>Description</label>
-<input id="description" placeholder="Example: Sample payment">
-<label>Amount (€)</label>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="25.00">
-<button onclick="addTransaction()">Add demo transaction</button>
-<p id="transactionMessage" class="muted"></p>
-</div>
+      <nav class="nav">
+        <button class="active" title="Overview"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+        <button title="Customers"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
+        <button title="Transactions"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="m7 3-4 3 4 3M17 9l4 3-4 3"/></svg><span>Transactions</span></button>
+        <button title="Credit score"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg><span>Credit score</span></button>
+        <div class="nav-label">Workspace</div>
+        <button title="Reports"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Reports</span></button>
+        <button title="Settings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V20h-2v-.49A1.7 1.7 0 0 0 12.38 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.42 15a1.7 1.7 0 0 0-1.55-1H7.4v-2h.47A1.7 1.7 0 0 0 9.42 11a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.38 8a1.7 1.7 0 0 0 1-1.55V6h2v.45A1.7 1.7 0 0 0 16.44 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.55 1h.45v2h-.45A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button>
+      </nav>
 
-<div class="card">
-<h2>Transaction history</h2>
-<div style="overflow-x:auto">
-<table>
-<thead><tr><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
-<tbody id="transactions"></tbody>
-</table>
-</div>
-<p id="empty" class="muted">No demo transactions yet.</p>
-</div>
-</section>
-</main>
+      <div class="sidebar-bottom">
+        <button class="nav" style="width:100%" onclick="logout()" title="Sign out">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+          <span>Sign out</span>
+        </button>
+        <div class="sidebar-user">
+          <div class="avatar" id="avatar">AM</div>
+          <div><strong id="sidebarName">Alex Morgan</strong><small>Demo account</small></div>
+        </div>
+      </div>
+    </aside>
 
-<footer>OK Credit Pro · Personal educational demo · Not a financial service</footer>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-actions">
+          <label class="search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" placeholder="Search" oninput="renderTransactions()"></label>
+          <button class="icon-button" title="Notifications"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span></button>
+        </div>
+      </header>
 
-<script>
-const KEY = "okCreditProDemoV1";
-let currentEmail = null;
+      <div class="content">
+        <div class="content-heading">
+          <div><h1 id="welcome">Good morning, Alex</h1><p>Here is what is happening with your account today.</p></div>
+          <button class="primary add-button" onclick="openModal()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New transaction</span>
+          </button>
+        </div>
 
-function getAccounts(){
-  try{return JSON.parse(localStorage.getItem(KEY)) || {}}
-  catch{return {}}
-}
-function saveAccounts(data){
-  localStorage.setItem(KEY, JSON.stringify(data));
-}
-async function hashPassword(password){
-  const bytes = new TextEncoder().encode(password);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash))
-    .map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-async function register(){
-  const name=document.getElementById("registerName").value.trim();
-  const email=document.getElementById("registerEmail").value.trim().toLowerCase();
-  const password=document.getElementById("registerPassword").value;
-  const message=document.getElementById("registerMessage");
-  if(!name || !email || password.length<6){
-    message.textContent="Enter a name, valid email and demo password of at least 6 characters.";
-    return;
-  }
-  const accounts=getAccounts();
-  if(accounts[email]){
-    message.textContent="An account with that email already exists.";
-    return;
-  }
-  accounts[email]={name,passwordHash:await hashPassword(password),transactions:[]};
-  saveAccounts(accounts);
-  message.textContent="Demo account created. You can now sign in.";
-}
-async function login(){
-  const email=document.getElementById("loginEmail").value.trim().toLowerCase();
-  const password=document.getElementById("loginPassword").value;
-  const accounts=getAccounts();
-  const account=accounts[email];
-  if(!account || account.passwordHash!==await hashPassword(password)){
-    document.getElementById("loginMessage").textContent="Email or password not recognized.";
-    return;
-  }
-  currentEmail=email;
-  showDashboard();
-}
-function logout(){
-  currentEmail=null;
-  document.getElementById("auth").classList.remove("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("logout").classList.add("hidden");
-}
-function showDashboard(){
-  const account=getAccounts()[currentEmail];
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("logout").classList.remove("hidden");
-  document.getElementById("welcome").textContent="Welcome, "+account.name;
-  renderTransactions();
-}
-function addTransaction(){
-  if(!currentEmail)return;
-  const description=document.getElementById("description").value.trim();
-  const amount=Number(document.getElementById("amount").value);
-  const message=document.getElementById("transactionMessage");
-  if(!description || !Number.isFinite(amount) || amount<=0){
-    message.textContent="Enter a description and a positive amount.";
-    return;
-  }
-  const accounts=getAccounts();
-  accounts[currentEmail].transactions.unshift({
-    description,
-    amount,
-    date:new Date().toLocaleDateString()
-  });
-  saveAccounts(accounts);
-  document.getElementById("description").value="";
-  document.getElementById("amount").value="";
-  message.textContent="Demo transaction added.";
-  renderTransactions();
-}
-function renderTransactions(){
-  const account=getAccounts()[currentEmail];
-  const rows=account.transactions || [];
-  const tbody=document.getElementById("transactions");
-  tbody.innerHTML="";
-  let total=0;
-  rows.forEach(item=>{
-    total+=item.amount;
-    const tr=document.createElement("tr");
-    [item.description,"€"+item.amount.toFixed(2),item.date].forEach(value=>{
-      const td=document.createElement("td");
-      td.textContent=value;
-      tr.appendChild(td);
-    });
-    tbody.appendChild(tr);
-  });
-  document.getElementById("balance").textContent="€"+total.toFixed(2);
-  document.getElementById("count").textContent=rows.length;
-  document.getElementById("empty").classList.toggle("hidden",rows.length>0);
-}
-</script>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-head"><span class="stat-title">Total receivable</span><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+            <div class="stat-value" id="receivable">€0.00</div>
+            <div class="stat-meta"><span class="trend">↑ 8.4%</span><span>from last month</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-head"><span class="stat-title">Total received</span><span class="stat-icon green"><svg class="icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span></div>
+            <div class="stat-value" id="received">€0.00</div>
+            <div class="stat-meta"><span class="trend">↑ 12.1%</span><span>from last month</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-head"><span class="stat-title">Overdue</span><span class="stat-icon amber"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+            <div class="stat-value" id="overdue">€0.00</div>
+            <div class="stat-meta"><span>Across pending accounts</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-head"><span class="stat-title">Credit score</span><span class="stat-icon red"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg></span></div>
+            <div class="stat-value">720</div>
+            <div class="stat-meta"><span class="trend">Excellent</span><span>fictional score</span></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel chart-panel">
+            <div class="panel-head"><h2>Cash flow</h2><div class="legend"><span><i></i>Received</span><span><i class="light"></i>Receivable</span></div></div>
+            <div class="chart-wrap">
+              <div class="chart">
+                <div class="chart-bars" id="chartBars">
+                  <div class="bar-group"><div class="bar light" style="height:35%"></div><div class="bar receive" style="height:52%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:48%"></div><div class="bar receive" style="height:68%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:58%"></div><div class="bar receive" style="height:82%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:42%"></div><div class="bar receive" style="height:62%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:66%"></div><div class="bar receive" style="height:74%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:72%"></div><div class="bar receive" style="height:88%"></div></div>
+                  <div class="bar-group"><div class="bar light" style="height:54%"></div><div class="bar receive" style="height:76%"></div></div>
+                </div>
+                <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Recent activity</h2><button class="panel-action" onclick="openModal()">View all</button></div>
+            <div class="activity-list" id="activityList">
+              <div class="activity-item"><div class="activity-avatar">KS</div><div class="activity-info"><strong>Kim Stone</strong><small>Invoice #1042</small></div><div class="activity-amount">€1,250<small>Paid</small></div></div>
+              <div class="activity-item"><div class="activity-avatar">NP</div><div class="activity-info"><strong>Noah Patel</strong><small>Invoice #1041</small></div><div class="activity-amount">€860<small>Paid</small></div></div>
+              <div class="activity-item"><div class="activity-avatar">RM</div><div class="activity-info"><strong>Riley Miles</strong><small>Invoice #1040</small></div><div class="activity-amount">€480<small>Pending</small></div></div>
+            </div>
+          </section>
+
+          <section class="panel table-panel">
+            <div class="panel-head"><h2>Transactions</h2><button class="panel-action" onclick="openModal()">Add transaction</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Customer</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="transactions"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="transactionModal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><h2 id="modalTitle">New transaction</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <div class="modal-body">
+        <label class="modal-field full"><span>Customer name</span><input id="customerName" placeholder="Enter customer name"></label>
+        <label class="modal-field full"><span>Description</span><input id="description" placeholder="What is this transaction for?"></label>
+        <label class="modal-field"><span>Amount (€)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+        <label class="modal-field"><span>Status</span><select id="transactionStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></label>
+      </div>
+      <div class="modal-foot"><button class="primary secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="addTransaction()">Add transaction</button></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "okCreditProDemoV1";
+    let currentEmail = null;
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+      catch { return {}; }
+    }
+    function saveAccounts(data) { localStorage.setItem(KEY, JSON.stringify(data)); }
+    async function hashPassword(password) {
+      const bytes = new TextEncoder().encode(password);
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function toggleAuth() {
+      const register = !document.getElementById("registerFields").classList.contains("hidden");
+      document.getElementById("registerFields").classList.toggle("hidden", register);
+      document.getElementById("loginFields").classList.toggle("hidden", !register);
+      document.getElementById("authTitle").textContent = register ? "Welcome back" : "Create an account";
+      document.getElementById("authSubtitle").textContent = register ? "Sign in to your demo workspace." : "Set up a local demo workspace.";
+      document.getElementById("authSwitchText").textContent = register ? "New to OK Credit Pro?" : "Already have an account?";
+      document.getElementById("authSwitch").textContent = register ? "Create account" : "Sign in";
+      document.getElementById("authMessage").textContent = "";
+    }
+    async function register() {
+      const name = document.getElementById("registerName").value.trim();
+      const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+      const password = document.getElementById("registerPassword").value;
+      const message = document.getElementById("authMessage");
+      if (!name || !email || password.length < 6) {
+        message.textContent = "Enter a name, valid email and password of at least 6 characters.";
+        return;
+      }
+      const accounts = getAccounts();
+      if (accounts[email]) { message.textContent = "An account with that email already exists."; return; }
+      accounts[email] = { name, passwordHash: await hashPassword(password), transactions: [] };
+      saveAccounts(accounts);
+      message.textContent = "Account created. You can now sign in.";
+      setTimeout(toggleAuth, 500);
+    }
+    async function login() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const accounts = getAccounts();
+      const account = accounts[email];
+      if (!account || account.passwordHash !== await hashPassword(password)) {
+        document.getElementById("authMessage").textContent = "Email or password not recognized.";
+        return;
+      }
+      currentEmail = email;
+      showDashboard();
+    }
+    function logout() {
+      currentEmail = null;
+      document.getElementById("auth").classList.remove("hidden");
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("authMessage").textContent = "";
+    }
+    function showDashboard() {
+      const account = getAccounts()[currentEmail];
+      document.getElementById("auth").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      const firstName = account.name.split(" ")[0];
+      document.getElementById("welcome").textContent = "Good morning, " + firstName;
+      document.getElementById("sidebarName").textContent = account.name;
+      document.getElementById("avatar").textContent = account.name.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+      renderTransactions();
+    }
+    function openModal() { document.getElementById("transactionModal").classList.remove("hidden"); }
+    function closeModal() { document.getElementById("transactionModal").classList.add("hidden"); }
+    function addTransaction() {
+      if (!currentEmail) return;
+      const customer = document.getElementById("customerName").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      const status = document.getElementById("transactionStatus").value;
+      if (!customer || !description || !Number.isFinite(amount) || amount <= 0) return;
+      const accounts = getAccounts();
+      accounts[currentEmail].transactions.unshift({
+        customer, description, amount, status,
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+      });
+      saveAccounts(accounts);
+      document.getElementById("customerName").value = "";
+      document.getElementById("description").value = "";
+      document.getElementById("amount").value = "";
+      document.getElementById("transactionStatus").value = "Paid";
+      closeModal();
+      renderTransactions();
+    }
+    function renderTransactions() {
+      if (!currentEmail) return;
+      const account = getAccounts()[currentEmail];
+      const rows = account.transactions || [];
+      const query = (document.getElementById("searchInput").value || "").toLowerCase();
+      const filtered = rows.filter(row =>
+        (row.customer || "").toLowerCase().includes(query) ||
+        (row.description || "").toLowerCase().includes(query) ||
+        (row.status || "").toLowerCase().includes(query)
+      );
+      const tbody = document.getElementById("transactions");
+      tbody.innerHTML = "";
+      let paid = 0, pending = 0;
+      rows.forEach(item => {
+        const status = item.status || "Paid";
+        if (status === "Paid") paid += item.amount;
+        if (status === "Pending" || status === "Overdue") pending += item.amount;
+      });
+      document.getElementById("received").textContent = "€" + paid.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("receivable").textContent = "€" + rows.reduce((sum, item) => sum + item.amount, 0).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("overdue").textContent = "€" + pending.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (!filtered.length) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td colspan="5" class="empty-row">No transactions found.</td>';
+        tbody.appendChild(tr);
+        return;
+      }
+      filtered.forEach(item => {
+        const tr = document.createElement("tr");
+        const status = item.status || "Paid";
+        const initials = (item.customer || "Demo User").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+        tr.innerHTML =
+          '<td><div class="customer"><span class="avatar">' + initials + '</span><strong>' + escapeHtml(item.customer || "Demo User") + '</strong></div></td>' +
+          '<td>' + escapeHtml(item.description) + '</td>' +
+          '<td><strong>€' + item.amount.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong></td>' +
+          '<td>' + escapeHtml(item.date) + '</td>' +
+          '<td><span class="status ' + status.toLowerCase() + '">' + status + '</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = String(value);
+      return div.innerHTML;
+    }
+  </script>
 </body>
 </html>
