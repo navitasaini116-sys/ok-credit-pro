@@ -690,7 +690,7 @@
             <div class="panel-head"><h2>Workspace settings</h2></div>
             <form class="settings-form" onsubmit="saveSettings(event)">
               <label class="settings-field"><span>Display name</span><input id="settingsName" required maxlength="80"></label>
-              <label class="settings-field"><span>Currency</span><select id="settingsCurrency"><option value="EUR">Euro (EUR)</option><option value="USD">US dollar (USD)</option><option value="GBP">British pound (GBP)</option></select></label>
+              <label class="settings-field"><span>Currency</span><select id="settingsCurrency"><option value="EUR">Euro (EUR)</option><option value="USD">US dollar (USD)</option><option value="GBP">British pound (GBP)</option><option value="INR">Indian rupee (INR)</option></select></label>
               <p class="settings-note">These preferences are saved in this browser for this demo workspace.</p>
               <p class="settings-message" id="settingsMessage" role="status"></p>
               <button class="primary" type="submit">Save settings</button>
@@ -707,7 +707,7 @@
       <div class="modal-body">
         <label class="modal-field full"><span>Customer name</span><input id="customerName" placeholder="Enter customer name"></label>
         <label class="modal-field full"><span>Description</span><input id="description" placeholder="What is this transaction for?"></label>
-        <label class="modal-field"><span>Amount (€)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+        <label class="modal-field"><span>Amount (<span id="amountCurrency">EUR</span>)</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
         <label class="modal-field"><span>Status</span><select id="transactionStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option></select></label>
       </div>
       <p class="auth-message" id="transactionMessage" role="alert" style="padding:0 22px"></p>
@@ -873,6 +873,7 @@
       if (!currentEmail) return;
       const account = getAccounts()[currentEmail];
       const rows = account.transactions || [];
+      document.getElementById("amountCurrency").textContent = account.currency || "EUR";
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const filtered = rows.filter(row => {
         const matchesQuery = (row.customer || "").toLowerCase().includes(query) ||
@@ -1031,7 +1032,8 @@
     }
     function formatCurrency(amount) {
       const currency = getAccounts()[currentEmail]?.currency || "EUR";
-      return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(Number(amount) || 0);
+      const locale = currency === "INR" ? "en-IN" : "en-IE";
+      return new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(amount) || 0);
     }
 
     // Open directly into a safe demo workspace. Account sign-in remains available
