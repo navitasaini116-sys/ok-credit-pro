@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>OK Credit Pro</title>
   <style>
     :root {
@@ -751,6 +754,25 @@
       div.textContent = String(value);
       return div.innerHTML;
     }
+
+    // Open directly into a safe demo workspace. Account sign-in remains available
+    // after signing out, while first-time visitors immediately see the dashboard.
+    (function openDemoWorkspace() {
+      currentEmail = "__demo__";
+      const accounts = getAccounts();
+      if (!accounts[currentEmail]) {
+        accounts[currentEmail] = {
+          name: "Alex Morgan",
+          transactions: [
+            { customer: "Kim Stone", description: "Invoice #1042", amount: 1250, status: "Paid", date: "15 Dec 2026" },
+            { customer: "Noah Patel", description: "Invoice #1041", amount: 860, status: "Paid", date: "14 Dec 2026" },
+            { customer: "Riley Miles", description: "Invoice #1040", amount: 480, status: "Pending", date: "12 Dec 2026" }
+          ]
+        };
+        saveAccounts(accounts);
+      }
+      showDashboard();
+    })();
   </script>
 </body>
 </html>
