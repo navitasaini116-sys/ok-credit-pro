@@ -1,30 +1,21 @@
 # OK Credit Pro
 
-This static site uses Supabase for authentication and persistent, per-user
-customer, credit-entry, and payment-entry data. Never put a Supabase
-`service_role` key in this repository or in browser code.
+The web app is a static frontend; the Python API must be hosted separately.
+It supports phone OTP authentication, business settings, customers, credit
+(`given`) and payment (`received`) entries, balances, dashboard reports, and
+per-customer CSV/PDF statements.
 
-## Connect a Supabase project
+## Local setup
 
-1. Create a Supabase project and open its SQL Editor.
-2. Run [`supabase/schema.sql`](supabase/schema.sql). The tables use row-level
-   security so each signed-in user can access only their own rows.
-3. In **Project Settings → API**, copy the project URL and the publishable
-   `anon` key. Add them to `supabase-config.js` as `url` and `anonKey`. The
-   publishable anon key is intended for browser use; the service-role key is
-   secret and must never be exposed.
-4. In Supabase Authentication settings, set the site URL to your GitHub Pages
-   URL and allow that URL as a redirect URL. Email confirmation may need to be
-   enabled for new accounts.
-5. Deploy the site over HTTPS. Sign up with a test account, confirm the email
-   if required, then sign in.
+1. Follow [`backend/README.md`](backend/README.md) to install and run the API in
+   local development mode.
+2. Set `window.KHATA_API_CONFIG.baseUrl` in `api-config.js` to the API URL.
+3. Serve this folder over HTTP (for example `python -m http.server 8080`) and
+   open the frontend in a browser. Local development mode returns a test OTP
+   in the API response; it must never be enabled in production.
 
-The previous browser-only demo records are not imported automatically. Add
-customers and ledger entries to the connected workspace after setup.
-
-Customer records, transaction amounts, and contact details are sensitive
-financial data. Use fictional data until you have reviewed applicable privacy,
-security, retention, and financial regulations. This starter is not a payment
-processor, credit bureau, or messaging service. Payment collection, automated
-SMS/WhatsApp reminders, and production compliance require separately selected
-providers and server-side integration.
+For production, deploy the API with PostgreSQL, a long random `JWT_SECRET`,
+`DEV_MODE=0`, and `CORS_ORIGINS` set to the exact HTTPS frontend origin. Phone
+OTP and confirmation SMS are intentionally unavailable until an SMS provider
+is integrated. Never store real customer data until production authentication,
+database backups, privacy, and regulatory requirements are in place.
