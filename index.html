@@ -42,8 +42,8 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 <div class="card">
 <h2>Welcome back</h2>
 <p class="muted">Sign in to your demo account.</p>
-<label>Email</label>
-<input id="loginEmail" type="email" placeholder="demo@example.com">
+<label>Login ID</label>
+<input id="loginId" autocomplete="username" placeholder="demo-user">
 <label>Demo password</label>
 <input id="loginPassword" type="password" placeholder="Create your own demo password">
 <button onclick="login()">Sign in</button>
@@ -54,8 +54,8 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 <h2>Create demo account</h2>
 <label>Your display name</label>
 <input id="registerName" placeholder="Demo User">
-<label>Email</label>
-<input id="registerEmail" type="email" placeholder="demo@example.com">
+<label>Choose a login ID</label>
+<input id="registerId" autocomplete="username" placeholder="demo-user">
 <label>Demo password</label>
 <input id="registerPassword" type="password" placeholder="Do not reuse a real password">
 <button onclick="register()">Create account</button>
@@ -101,7 +101,7 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 
 <script>
 const KEY = "okCreditProDemoV1";
-let currentEmail = null;
+let currentLoginId = null;
 
 function getAccounts(){
   try{return JSON.parse(localStorage.getItem(KEY)) || {}}
@@ -118,42 +118,42 @@ async function hashPassword(password){
 }
 async function register(){
   const name=document.getElementById("registerName").value.trim();
-  const email=document.getElementById("registerEmail").value.trim().toLowerCase();
+  const loginId=document.getElementById("registerId").value.trim().toLowerCase();
   const password=document.getElementById("registerPassword").value;
   const message=document.getElementById("registerMessage");
-  if(!name || !email || password.length<6){
-    message.textContent="Enter a name, valid email and demo password of at least 6 characters.";
+  if(!name || !loginId || password.length<6){
+    message.textContent="Enter a name, login ID and demo password of at least 6 characters.";
     return;
   }
   const accounts=getAccounts();
-  if(accounts[email]){
-    message.textContent="An account with that email already exists.";
+  if(accounts[loginId]){
+    message.textContent="An account with that login ID already exists.";
     return;
   }
-  accounts[email]={name,passwordHash:await hashPassword(password),transactions:[]};
+  accounts[loginId]={name,passwordHash:await hashPassword(password),transactions:[]};
   saveAccounts(accounts);
   message.textContent="Demo account created. You can now sign in.";
 }
 async function login(){
-  const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+  const loginId=document.getElementById("loginId").value.trim().toLowerCase();
   const password=document.getElementById("loginPassword").value;
   const accounts=getAccounts();
-  const account=accounts[email];
+  const account=accounts[loginId];
   if(!account || account.passwordHash!==await hashPassword(password)){
-    document.getElementById("loginMessage").textContent="Email or password not recognized.";
+    document.getElementById("loginMessage").textContent="Login ID or password not recognized.";
     return;
   }
-  currentEmail=email;
+  currentLoginId=loginId;
   showDashboard();
 }
 function logout(){
-  currentEmail=null;
+  currentLoginId=null;
   document.getElementById("auth").classList.remove("hidden");
   document.getElementById("dashboard").classList.add("hidden");
   document.getElementById("logout").classList.add("hidden");
 }
 function showDashboard(){
-  const account=getAccounts()[currentEmail];
+  const account=getAccounts()[currentLoginId];
   document.getElementById("auth").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
   document.getElementById("logout").classList.remove("hidden");
@@ -161,7 +161,7 @@ function showDashboard(){
   renderTransactions();
 }
 function addTransaction(){
-  if(!currentEmail)return;
+  if(!currentLoginId)return;
   const description=document.getElementById("description").value.trim();
   const amount=Number(document.getElementById("amount").value);
   const message=document.getElementById("transactionMessage");
@@ -170,7 +170,7 @@ function addTransaction(){
     return;
   }
   const accounts=getAccounts();
-  accounts[currentEmail].transactions.unshift({
+  accounts[currentLoginId].transactions.unshift({
     description,
     amount,
     date:new Date().toLocaleDateString()
@@ -182,7 +182,7 @@ function addTransaction(){
   renderTransactions();
 }
 function renderTransactions(){
-  const account=getAccounts()[currentEmail];
+  const account=getAccounts()[currentLoginId];
   const rows=account.transactions || [];
   const tbody=document.getElementById("transactions");
   tbody.innerHTML="";
