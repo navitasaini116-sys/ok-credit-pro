@@ -42,6 +42,7 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 <div class="card">
 <h2>Welcome back</h2>
 <p class="muted">Sign in to your demo account.</p>
+<p class="muted">Demo login ID: <strong>demo-user</strong> · Password: <strong>demo1234</strong></p>
 <label>Login ID</label>
 <input id="loginId" autocomplete="username" placeholder="demo-user">
 <label>Demo password</label>
@@ -101,6 +102,8 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 
 <script>
 const KEY = "okCreditProDemoV1";
+const DEMO_LOGIN_ID = "demo-user";
+const DEMO_PASSWORD = "demo1234";
 let currentLoginId = null;
 
 function getAccounts(){
@@ -116,11 +119,23 @@ async function hashPassword(password){
   return Array.from(new Uint8Array(hash))
     .map(b=>b.toString(16).padStart(2,"0")).join("");
 }
+async function ensureDemoAccount(){
+  const accounts=getAccounts();
+  if(!accounts[DEMO_LOGIN_ID]){
+    accounts[DEMO_LOGIN_ID]={
+      name:"Demo User",
+      passwordHash:await hashPassword(DEMO_PASSWORD),
+      transactions:[]
+    };
+    saveAccounts(accounts);
+  }
+}
 async function register(){
   const name=document.getElementById("registerName").value.trim();
   const loginId=document.getElementById("registerId").value.trim().toLowerCase();
   const password=document.getElementById("registerPassword").value;
   const message=document.getElementById("registerMessage");
+  await ensureDemoAccount();
   if(!name || !loginId || password.length<6){
     message.textContent="Enter a name, login ID and demo password of at least 6 characters.";
     return;
@@ -137,6 +152,7 @@ async function register(){
 async function login(){
   const loginId=document.getElementById("loginId").value.trim().toLowerCase();
   const password=document.getElementById("loginPassword").value;
+  await ensureDemoAccount();
   const accounts=getAccounts();
   const account=accounts[loginId];
   if(!account || account.passwordHash!==await hashPassword(password)){
