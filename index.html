@@ -10,9 +10,11 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7fc;color:#183153}
 header{background:#0754a6;color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center}
 header h1{margin:0;font-size:23px}
+header div{display:flex;align-items:center;gap:8px}
 main{max-width:950px;margin:35px auto;padding:0 18px}
 .card{background:white;padding:25px;border-radius:14px;box-shadow:0 4px 18px #18315312;margin-bottom:20px}
 h2{margin-top:0;color:#0754a6}
+label{display:block}
 input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd8e5;border-radius:8px;font-size:15px}
 button{border:0;border-radius:8px;padding:12px 18px;background:#0754a6;color:white;font-size:15px;cursor:pointer;margin:4px}
 button.secondary{background:#e8f1fb;color:#0754a6}
@@ -23,16 +25,35 @@ button:hover{opacity:.9}
 .stat{background:#edf5ff;padding:18px;border-radius:10px}
 .stat strong{display:block;font-size:25px;margin-top:8px}
 small,.muted{color:#65758a}
+.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}
+.toolbar input{margin-bottom:8px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;min-height:180px}
+.chart-item{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.chart-track{height:120px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:min(38px,80%);min-height:3px;border-radius:6px 6px 0 0;background:#0754a6}
+.chart-label{font-size:12px;text-align:center}
+.chart-value{font-size:11px;text-align:center;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e6edf5}
 footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 .notice{background:#fff5d9;color:#72520a;padding:12px;border-radius:8px;margin-bottom:18px;font-size:13px}
+.dark-mode{background:#0d1726;color:#e4edf8}
+.dark-mode .card{background:#17263a;box-shadow:0 4px 18px #0004}
+.dark-mode h2{color:#8abfff}
+.dark-mode input{background:#0d1726;color:#e4edf8;border-color:#43556d}
+.dark-mode button.secondary{background:#2b3f58;color:#e4edf8}
+.dark-mode .stat{background:#20344e}
+.dark-mode small,.dark-mode .muted,.dark-mode footer{color:#adbcd0}
+.dark-mode th,.dark-mode td{border-color:#30445c}
 </style>
 </head>
 <body>
 <header>
 <h1>OK Credit Pro</h1>
+<div>
+<button id="themeToggle" class="secondary" onclick="toggleDarkMode()">Dark mode</button>
 <button id="logout" class="secondary hidden" onclick="logout()">Sign out</button>
+</div>
 </header>
 
 <main>
@@ -76,10 +97,27 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </div>
 
 <div class="card">
+<h2>Monthly demo spending</h2>
+<p class="muted">Current month: <strong id="monthlyTotal">€0.00</strong></p>
+<div id="monthlyChart" class="chart" role="img" aria-label="Demo spending by month for the last six months"></div>
+</div>
+
+<div class="card">
+<h2>Profile and security</h2>
+<p class="muted">Login ID: <strong id="profileLoginId"></strong></p>
+<label for="profileName">Display name</label>
+<input id="profileName" autocomplete="name">
+<label for="newPassword">New demo password (leave blank to keep current)</label>
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+<button onclick="saveProfile()">Save profile</button>
+<p id="profileMessage" class="muted"></p>
+</div>
+
+<div class="card">
 <h2>Add a demo transaction</h2>
-<label>Description</label>
+<label for="description">Description</label>
 <input id="description" placeholder="Example: Sample payment">
-<label>Amount (€)</label>
+<label for="amount">Amount (€)</label>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="25.00">
 <button onclick="addTransaction()">Add demo transaction</button>
 <p id="transactionMessage" class="muted"></p>
@@ -87,6 +125,18 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 
 <div class="card">
 <h2>Transaction history</h2>
+<div class="toolbar">
+<div>
+<label for="transactionSearch">Search description</label>
+<input id="transactionSearch" type="search" placeholder="Search transactions" oninput="renderTransactions()">
+</div>
+<div>
+<label for="transactionMonth">Filter by month</label>
+<input id="transactionMonth" type="month" onchange="renderTransactions()">
+</div>
+</div>
+<button class="secondary" onclick="exportTransactions()">Export filtered CSV</button>
+<p id="exportMessage" class="muted"></p>
 <div style="overflow-x:auto">
 <table>
 <thead><tr><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
@@ -174,7 +224,26 @@ function showDashboard(){
   document.getElementById("dashboard").classList.remove("hidden");
   document.getElementById("logout").classList.remove("hidden");
   document.getElementById("welcome").textContent="Welcome, "+account.name;
+  document.getElementById("profileLoginId").textContent=currentLoginId;
+  document.getElementById("profileName").value=account.name;
   renderTransactions();
+}
+async function saveProfile(){
+  if(!currentLoginId)return;
+  const name=document.getElementById("profileName").value.trim();
+  const newPassword=document.getElementById("newPassword").value;
+  const message=document.getElementById("profileMessage");
+  if(!name || (newPassword && newPassword.length<6)){
+    message.textContent="Enter a display name and, if changing it, a demo password of at least 6 characters.";
+    return;
+  }
+  const accounts=getAccounts();
+  accounts[currentLoginId].name=name;
+  if(newPassword)accounts[currentLoginId].passwordHash=await hashPassword(newPassword);
+  saveAccounts(accounts);
+  document.getElementById("welcome").textContent="Welcome, "+name;
+  document.getElementById("newPassword").value="";
+  message.textContent="Profile saved.";
 }
 function addTransaction(){
   if(!currentLoginId)return;
@@ -189,7 +258,7 @@ function addTransaction(){
   accounts[currentLoginId].transactions.unshift({
     description,
     amount,
-    date:new Date().toLocaleDateString()
+    date:localDateValue(new Date())
   });
   saveAccounts(accounts);
   document.getElementById("description").value="";
@@ -197,16 +266,75 @@ function addTransaction(){
   message.textContent="Demo transaction added.";
   renderTransactions();
 }
+function parseTransactionDate(item){
+  const value=String(item.date || "");
+  const isoDate=value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(isoDate)return new Date(Number(isoDate[1]),Number(isoDate[2])-1,Number(isoDate[3]));
+  const date=new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+function monthKey(date){
+  return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+}
+function localDateValue(date){
+  return monthKey(date)+"-"+String(date.getDate()).padStart(2,"0");
+}
+function getFilteredTransactions(rows){
+  const query=document.getElementById("transactionSearch").value.trim().toLowerCase();
+  const month=document.getElementById("transactionMonth").value;
+  return rows.filter(item=>{
+    const matchesText=String(item.description).toLowerCase().includes(query);
+    const date=parseTransactionDate(item);
+    return matchesText && (!month || (date && monthKey(date)===month));
+  });
+}
+function renderMonthlySummary(rows){
+  const now=new Date();
+  const months=Array.from({length:6},(_,index)=>{
+    const date=new Date(now.getFullYear(),now.getMonth()-(5-index),1);
+    return {key:monthKey(date),label:date.toLocaleDateString(undefined,{month:"short"})};
+  });
+  const totals=months.map(month=>rows.reduce((total,item)=>{
+    const date=parseTransactionDate(item);
+    return date && monthKey(date)===month.key ? total+Number(item.amount) : total;
+  },0));
+  const maximum=Math.max(...totals,1);
+  const chart=document.getElementById("monthlyChart");
+  chart.innerHTML="";
+  months.forEach((month,index)=>{
+    const item=document.createElement("div");
+    item.className="chart-item";
+    const value=document.createElement("span");
+    value.className="chart-value";
+    value.textContent="€"+totals[index].toFixed(2);
+    const track=document.createElement("div");
+    track.className="chart-track";
+    const bar=document.createElement("div");
+    bar.className="chart-bar";
+    bar.style.height=Math.max(3,totals[index]/maximum*110)+"px";
+    bar.setAttribute("aria-label",month.label+": €"+totals[index].toFixed(2));
+    track.appendChild(bar);
+    const label=document.createElement("span");
+    label.className="chart-label";
+    label.textContent=month.label;
+    item.append(value,track,label);
+    chart.appendChild(item);
+  });
+  const currentTotal=totals[totals.length-1];
+  document.getElementById("monthlyTotal").textContent="€"+currentTotal.toFixed(2);
+}
 function renderTransactions(){
   const account=getAccounts()[currentLoginId];
-  const rows=account.transactions || [];
+  const allRows=account.transactions || [];
+  const rows=getFilteredTransactions(allRows);
   const tbody=document.getElementById("transactions");
   tbody.innerHTML="";
   let total=0;
+  allRows.forEach(item=>{total+=Number(item.amount) || 0});
   rows.forEach(item=>{
-    total+=item.amount;
     const tr=document.createElement("tr");
-    [item.description,"€"+item.amount.toFixed(2),item.date].forEach(value=>{
+    const date=parseTransactionDate(item);
+    [item.description,"€"+Number(item.amount).toFixed(2),date ? date.toLocaleDateString() : item.date].forEach(value=>{
       const td=document.createElement("td");
       td.textContent=value;
       tr.appendChild(td);
@@ -214,9 +342,43 @@ function renderTransactions(){
     tbody.appendChild(tr);
   });
   document.getElementById("balance").textContent="€"+total.toFixed(2);
-  document.getElementById("count").textContent=rows.length;
-  document.getElementById("empty").classList.toggle("hidden",rows.length>0);
+  document.getElementById("count").textContent=allRows.length;
+  const empty=document.getElementById("empty");
+  empty.textContent=allRows.length ? "No transactions match these filters." : "No demo transactions yet.";
+  empty.classList.toggle("hidden",rows.length>0);
+  renderMonthlySummary(allRows);
 }
+function csvCell(value){
+  let text=String(value ?? "");
+  if(/^[\s]*[=+\-@]/.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function exportTransactions(){
+  const account=getAccounts()[currentLoginId];
+  const rows=getFilteredTransactions(account.transactions || []);
+  const lines=[["Description","Amount (€)","Date"],...rows.map(item=>[
+    item.description,
+    Number(item.amount).toFixed(2),
+    item.date
+  ])];
+  const blob=new Blob(["\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="ok-credit-demo-transactions.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("exportMessage").textContent="Exported "+rows.length+" filtered demo transaction(s).";
+}
+function toggleDarkMode(){
+  const enabled=!document.body.classList.contains("dark-mode");
+  document.body.classList.toggle("dark-mode",enabled);
+  localStorage.setItem("okCreditProTheme",enabled ? "dark" : "light");
+  document.getElementById("themeToggle").textContent=enabled ? "Light mode" : "Dark mode";
+}
+const savedDarkMode=localStorage.getItem("okCreditProTheme")==="dark";
+document.body.classList.toggle("dark-mode",savedDarkMode);
+document.getElementById("themeToggle").textContent=savedDarkMode ? "Light mode" : "Dark mode";
 </script>
 </body>
 </html>
