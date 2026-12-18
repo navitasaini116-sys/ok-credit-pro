@@ -1,4 +1,4 @@
-const CACHE_NAME = "money-mitra-v1";
+const CACHE_NAME = "money-mitra-v2";
 const APP_FILES = [
   "./",
   "./index.html",

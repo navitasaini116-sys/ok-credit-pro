@@ -12,6 +12,10 @@ Money Mitra is a working browser/PWA prototype for personal and business money r
 - CSV export
 - Dark mode
 - Offline caching and Android install support
+- Invoice creation with subtotal, tax and total
+- Invoice paid/unpaid status
+- Printable invoices
+- Invoice CSV export
 
 ## Run locally
 

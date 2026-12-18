@@ -135,6 +135,28 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </div>
 
 <div class="card">
+<h2>Create invoice</h2>
+<label for="invoiceParty">Customer / supplier name</label>
+<input id="invoiceParty" placeholder="Example: Asha Store">
+<label for="invoiceNumber">Invoice number</label>
+<input id="invoiceNumber" placeholder="MM-1001">
+<label for="invoiceItem">Item / service</label>
+<input id="invoiceItem" placeholder="Example: Grocery supplies">
+<label for="invoiceAmount">Amount (€)</label>
+<input id="invoiceAmount" type="number" min="0.01" step="0.01" placeholder="250.00">
+<label for="invoiceTax">Tax / GST (%)</label>
+<input id="invoiceTax" type="number" min="0" max="100" step="0.01" value="0">
+<button onclick="createInvoice()">Create invoice</button>
+<button class="secondary" onclick="exportInvoices()">Export invoices CSV</button>
+<p id="invoiceMessage" class="muted"></p>
+</div>
+
+<div class="card">
+<h2>Invoices</h2>
+<div id="invoiceList" class="muted">No invoices yet.</div>
+</div>
+
+<div class="card">
 <h2>Transaction history</h2>
 <div class="toolbar">
 <div>
@@ -238,6 +260,7 @@ function showDashboard(){
   document.getElementById("profileLoginId").textContent=currentLoginId;
   document.getElementById("profileName").value=account.name;
   renderTransactions();
+  renderInvoices();
 }
 async function saveProfile(){
   if(!currentLoginId)return;
@@ -386,6 +409,114 @@ function exportTransactions(){
   link.click();
   URL.revokeObjectURL(url);
   document.getElementById("exportMessage").textContent="Exported "+rows.length+" filtered demo transaction(s).";
+}
+
+function createInvoice(){
+  if(!currentLoginId)return;
+  const party=document.getElementById("invoiceParty").value.trim();
+  const number=document.getElementById("invoiceNumber").value.trim();
+  const item=document.getElementById("invoiceItem").value.trim();
+  const amount=Number(document.getElementById("invoiceAmount").value);
+  const tax=Number(document.getElementById("invoiceTax").value);
+  const message=document.getElementById("invoiceMessage");
+  if(!party || !number || !item || !Number.isFinite(amount) || amount<=0 || !Number.isFinite(tax) || tax<0 || tax>100){
+    message.textContent="Enter a party, invoice number, item and valid amount/tax.";
+    return;
+  }
+  const taxAmount=amount*tax/100;
+  const invoice={
+    party,
+    number,
+    item,
+    amount,
+    tax,
+    taxAmount,
+    total:amount+taxAmount,
+    date:localDateValue(new Date()),
+    status:"Unpaid"
+  };
+  const accounts=getAccounts();
+  if(!Array.isArray(accounts[currentLoginId].invoices))accounts[currentLoginId].invoices=[];
+  accounts[currentLoginId].invoices.unshift(invoice);
+  saveAccounts(accounts);
+  document.getElementById("invoiceParty").value="";
+  document.getElementById("invoiceNumber").value="";
+  document.getElementById("invoiceItem").value="";
+  document.getElementById("invoiceAmount").value="";
+  document.getElementById("invoiceTax").value="0";
+  message.textContent="Invoice "+number+" created.";
+  renderInvoices();
+}
+
+function renderInvoices(){
+  if(!currentLoginId)return;
+  const account=getAccounts()[currentLoginId];
+  const invoices=account.invoices || [];
+  const container=document.getElementById("invoiceList");
+  if(!invoices.length){
+    container.textContent="No invoices yet.";
+    return;
+  }
+  container.innerHTML=invoices.map((invoice,index)=>`
+    <div class="card" style="margin:12px 0;box-shadow:none;border:1px solid #e6edf5">
+      <strong>${escapeHtml(invoice.number)}</strong>
+      <p class="muted">${escapeHtml(invoice.party)} · ${escapeHtml(invoice.date)}</p>
+      <p>${escapeHtml(invoice.item)} · Tax ${invoice.tax}% · <strong>€${Number(invoice.total).toFixed(2)}</strong></p>
+      <p class="muted">Status: ${escapeHtml(invoice.status)}</p>
+      <button class="secondary" onclick="toggleInvoiceStatus(${index})">${invoice.status==="Unpaid" ? "Mark paid" : "Mark unpaid"}</button>
+      <button class="secondary" onclick="printInvoice(${index})">Print</button>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function toggleInvoiceStatus(index){
+  const accounts=getAccounts();
+  const invoices=accounts[currentLoginId].invoices || [];
+  if(!invoices[index])return;
+  invoices[index].status=invoices[index].status==="Paid" ? "Unpaid" : "Paid";
+  saveAccounts(accounts);
+  renderInvoices();
+}
+
+function printInvoice(index){
+  const invoice=(getAccounts()[currentLoginId].invoices || [])[index];
+  if(!invoice)return;
+  const printWindow=window.open("","_blank","width=800,height=700");
+  if(!printWindow)return;
+  printWindow.document.write(`<!doctype html><html><head><title>Invoice ${escapeHtml(invoice.number)}</title>
+    <style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;color:#183153}table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}h1{color:#087b57}</style></head>
+    <body><h1>Money Mitra</h1><h2>Invoice ${escapeHtml(invoice.number)}</h2>
+    <p><strong>Customer / supplier:</strong> ${escapeHtml(invoice.party)}</p><p><strong>Date:</strong> ${escapeHtml(invoice.date)}</p>
+    <table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+    <tr><td>${escapeHtml(invoice.item)}</td><td>€${invoice.amount.toFixed(2)}</td></tr>
+    <tr><td>Tax (${invoice.tax}%)</td><td>€${invoice.taxAmount.toFixed(2)}</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>€${invoice.total.toFixed(2)}</strong></td></tr></tbody></table>
+    <p>Status: ${escapeHtml(invoice.status)}</p></body></html>`);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+function exportInvoices(){
+  if(!currentLoginId)return;
+  const invoices=getAccounts()[currentLoginId].invoices || [];
+  const lines=[["Invoice","Party","Item","Date","Subtotal (€)","Tax (%)","Tax (€)","Total (€)","Status"],...invoices.map(invoice=>[
+    invoice.number,invoice.party,invoice.item,invoice.date,invoice.amount.toFixed(2),
+    invoice.tax.toFixed(2),invoice.taxAmount.toFixed(2),invoice.total.toFixed(2),invoice.status
+  ])];
+  const blob=new Blob(["\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="money-mitra-invoices.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("invoiceMessage").textContent="Exported "+invoices.length+" invoice(s).";
 }
 function toggleDarkMode(){
   const enabled=!document.body.classList.contains("dark-mode");
