@@ -4,7 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OK Credit Pro</title>
+<meta name="theme-color" content="#087b57">
+<meta name="description" content="Money Mitra - khata, billing and business accounts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Money Mitra</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7fc;color:#183153}
@@ -16,6 +21,7 @@ main{max-width:950px;margin:35px auto;padding:0 18px}
 h2{margin-top:0;color:#0754a6}
 label{display:block}
 input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd8e5;border-radius:8px;font-size:15px}
+select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd8e5;border-radius:8px;font-size:15px;background:white}
 button{border:0;border-radius:8px;padding:12px 18px;background:#0754a6;color:white;font-size:15px;cursor:pointer;margin:4px}
 button.secondary{background:#e8f1fb;color:#0754a6}
 button.danger{background:#b83232}
@@ -40,7 +46,7 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 .dark-mode{background:#0d1726;color:#e4edf8}
 .dark-mode .card{background:#17263a;box-shadow:0 4px 18px #0004}
 .dark-mode h2{color:#8abfff}
-.dark-mode input{background:#0d1726;color:#e4edf8;border-color:#43556d}
+.dark-mode input,.dark-mode select{background:#0d1726;color:#e4edf8;border-color:#43556d}
 .dark-mode button.secondary{background:#2b3f58;color:#e4edf8}
 .dark-mode .stat{background:#20344e}
 .dark-mode small,.dark-mode .muted,.dark-mode footer{color:#adbcd0}
@@ -49,7 +55,7 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </head>
 <body>
 <header>
-<h1>OK Credit Pro</h1>
+<h1>Money Mitra</h1>
 <div>
 <button id="themeToggle" class="secondary" onclick="toggleDarkMode()">Dark mode</button>
 <button id="logout" class="secondary hidden" onclick="logout()">Sign out</button>
@@ -57,11 +63,11 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </header>
 
 <main>
-<div class="notice">DEMO ONLY — No real credit scores, bank accounts, or payments. Do not enter real personal or financial information.</div>
+<div class="notice">DEMO ONLY — No real bank accounts or payments. Use sample information while testing Money Mitra.</div>
 
 <section id="auth">
 <div class="card">
-<h2>Welcome back</h2>
+<h2>Welcome to Money Mitra</h2>
 <p class="muted">Sign in to your demo account.</p>
 <p class="muted">Demo login ID: <strong>demo-user</strong> · Password: <strong>demo1234</strong></p>
 <label>Login ID</label>
@@ -117,6 +123,11 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 <h2>Add a demo transaction</h2>
 <label for="description">Description</label>
 <input id="description" placeholder="Example: Sample payment">
+<label for="transactionType">Transaction type</label>
+<select id="transactionType">
+  <option value="income">Money received</option>
+  <option value="expense">Money given / expense</option>
+</select>
 <label for="amount">Amount (€)</label>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="25.00">
 <button onclick="addTransaction()">Add demo transaction</button>
@@ -148,10 +159,10 @@ footer{text-align:center;padding:25px;color:#718096;font-size:12px}
 </section>
 </main>
 
-<footer>OK Credit Pro · Personal educational demo · Not a financial service</footer>
+<footer>Money Mitra · Personal and business demo · Not a financial service</footer>
 
 <script>
-const KEY = "okCreditProDemoV1";
+const KEY = "moneyMitraDemoV1";
 const DEMO_LOGIN_ID = "demo-user";
 const DEMO_PASSWORD = "demo1234";
 let currentLoginId = null;
@@ -258,6 +269,7 @@ function addTransaction(){
   accounts[currentLoginId].transactions.unshift({
     description,
     amount,
+    type:document.getElementById("transactionType").value,
     date:localDateValue(new Date())
   });
   saveAccounts(accounts);
@@ -330,11 +342,15 @@ function renderTransactions(){
   const tbody=document.getElementById("transactions");
   tbody.innerHTML="";
   let total=0;
-  allRows.forEach(item=>{total+=Number(item.amount) || 0});
+  allRows.forEach(item=>{
+    const amount=Number(item.amount) || 0;
+    total += item.type === "expense" ? -amount : amount;
+  });
   rows.forEach(item=>{
     const tr=document.createElement("tr");
     const date=parseTransactionDate(item);
-    [item.description,"€"+Number(item.amount).toFixed(2),date ? date.toLocaleDateString() : item.date].forEach(value=>{
+    const signedAmount=(item.type==="expense"?"-":"+")+"€"+Number(item.amount).toFixed(2);
+    [item.description,signedAmount,date ? date.toLocaleDateString() : item.date].forEach(value=>{
       const td=document.createElement("td");
       td.textContent=value;
       tr.appendChild(td);
@@ -356,8 +372,9 @@ function csvCell(value){
 function exportTransactions(){
   const account=getAccounts()[currentLoginId];
   const rows=getFilteredTransactions(account.transactions || []);
-  const lines=[["Description","Amount (€)","Date"],...rows.map(item=>[
+  const lines=[["Description","Type","Amount (€)","Date"],...rows.map(item=>[
     item.description,
+    item.type==="expense" ? "Money given / expense" : "Money received",
     Number(item.amount).toFixed(2),
     item.date
   ])];
@@ -365,7 +382,7 @@ function exportTransactions(){
   const url=URL.createObjectURL(blob);
   const link=document.createElement("a");
   link.href=url;
-  link.download="ok-credit-demo-transactions.csv";
+  link.download="money-mitra-transactions.csv";
   link.click();
   URL.revokeObjectURL(url);
   document.getElementById("exportMessage").textContent="Exported "+rows.length+" filtered demo transaction(s).";
@@ -379,6 +396,9 @@ function toggleDarkMode(){
 const savedDarkMode=localStorage.getItem("okCreditProTheme")==="dark";
 document.body.classList.toggle("dark-mode",savedDarkMode);
 document.getElementById("themeToggle").textContent=savedDarkMode ? "Light mode" : "Dark mode";
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 </script>
 </body>
 </html>
